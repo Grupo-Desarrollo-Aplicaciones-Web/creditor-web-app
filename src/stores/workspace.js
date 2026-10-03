@@ -24,6 +24,7 @@ export function useWorkspace() {
     reload: loadWorkspace,
     async addPurchase(input) { const purchase = adapter().addPurchase(input); loadWorkspace(); state.notice = 'purchase.registered'; return purchase; },
     async addSupplier(input) { const supplier = adapter().addSupplier(input); loadWorkspace(); state.notice = 'supplier.saved'; return supplier; },
+    async addPayment(purchaseId, input) { const payment = adapter().addPayment(purchaseId, input); loadWorkspace(); state.notice = 'payment.saved'; return payment; },
     reset() { adapter().reset(); loadWorkspace(); state.notice = 'common.resetDone'; },
     clearNotice() { state.notice = null; },
   };

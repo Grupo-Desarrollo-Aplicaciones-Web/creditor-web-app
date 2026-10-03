@@ -3,6 +3,7 @@ import { validatePurchase, validateSupplier } from '../domain/purchases.js';
 import { parseAmount, balanceCents, MAX_AMOUNT_CENTS, CURRENCIES } from '../domain/money.js';
 import { validDate } from '../domain/dates.js';
 import { validVoucher } from '../domain/attachments.js';
+import { validatePayment } from '../domain/payments.js';
 
 export const STORAGE_KEY = 'creditor.demo.accounts-payable.v1';
 export class RepositoryError extends Error {
@@ -73,6 +74,18 @@ export function createLocalRepository(storage, organizationId = DEMO_ORGANIZATIO
       if (Object.keys(fields).length) throw new RepositoryError('common.validationSummary', fields);
       const record = { id: idFactory(), organizationId, supplierId: input.supplierId, reference: input.reference.trim(), description: input.description.trim(), currency: input.currency, amountCents: parseAmount(input.amount), purchasedOn: input.purchasedOn, dueOn: input.dueOn, voucher: input.voucher || null, createdAt: new Date().toISOString() };
       data.purchases.push(record);
+      const revision = data.revision++;
+      write(data, revision);
+      return clone(record);
+    },
+    addPayment(purchaseId, input) {
+      const data = read();
+      const purchase = data.purchases.find(item => item.id === purchaseId && item.organizationId === organizationId);
+      const fields = validatePayment(input, purchase, data.payments, organizationId);
+      if (!validVoucher(input.voucher)) fields.voucher = 'errors.fileType';
+      if (Object.keys(fields).length) throw new RepositoryError('common.validationSummary', fields);
+      const record = { id: idFactory(), organizationId, purchaseId, currency: purchase.currency, amountCents: parseAmount(input.amount), paidOn: input.paidOn, note: String(input.note || '').trim(), voucher: input.voucher || null, createdAt: new Date().toISOString() };
+      data.payments.push(record);
       const revision = data.revision++;
       write(data, revision);
       return clone(record);
