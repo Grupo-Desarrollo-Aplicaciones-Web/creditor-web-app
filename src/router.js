@@ -1,5 +1,9 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
-import PlaceholderView from './views/PlaceholderView.vue';
+import DashboardView from './views/DashboardView.vue';
+import PurchasesView from './views/PurchasesView.vue';
+import PurchaseFormView from './views/PurchaseFormView.vue';
+import PurchaseDetailView from './views/PurchaseDetailView.vue';
+import SuppliersView from './views/SuppliersView.vue';
 import LegalView from './views/LegalView.vue';
 import NotFoundView from './views/NotFoundView.vue';
 
@@ -7,10 +11,11 @@ export default createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', redirect: '/dashboard' },
-    { path: '/dashboard', component: PlaceholderView, meta: { title: 'nav.dashboard' } },
-    { path: '/purchases', component: PlaceholderView, meta: { title: 'nav.purchases' } },
-    { path: '/purchases/new', component: PlaceholderView, meta: { title: 'purchase.new' } },
-    { path: '/suppliers', component: PlaceholderView, meta: { title: 'nav.suppliers' } },
+    { path: '/dashboard', component: DashboardView, meta: { title: 'nav.dashboard' } },
+    { path: '/purchases', component: PurchasesView, meta: { title: 'nav.purchases' } },
+    { path: '/purchases/new', component: PurchaseFormView, meta: { title: 'purchase.new' } },
+    { path: '/purchases/:id', component: PurchaseDetailView, meta: { title: 'purchase.details' } },
+    { path: '/suppliers', component: SuppliersView, meta: { title: 'nav.suppliers' } },
     { path: '/terms', component: LegalView, meta: { title: 'legal.terms' } },
     { path: '/privacy', component: LegalView, meta: { title: 'legal.privacy' } },
     { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { title: 'common.notFound' } },
