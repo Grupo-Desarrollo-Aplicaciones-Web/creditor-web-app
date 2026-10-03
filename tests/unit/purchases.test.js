@@ -4,11 +4,7 @@ import { validatePurchase, filterPurchases, purchaseStatus } from '../../src/dom
 import { validDate } from '../../src/domain/dates.js';
 import { createSeed, DEMO_ORGANIZATION_ID } from '../../src/data/seed.js';
 import { createLocalRepository, STORAGE_KEY } from '../../src/data/local-repository.js';
-
-export function memoryStorage() {
-  const values = new Map();
-  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
-}
+import { memoryStorage } from './helpers.js';
 const input = { supplierId: 'supplier-norte', reference: 'TEST-100', description: 'Test grocery purchase', currency: 'PEN', amount: '100.00', purchasedOn: '2026-01-01', dueOn: '2026-12-30', voucher: null };
 describe('credit purchase business rules', () => {
   it('parses cents without floating point drift and accepts locale decimal separators', () => {
