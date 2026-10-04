@@ -12,3 +12,5 @@ TB1 uses an explicitly identified local demonstration adapter. Seed data belongs
 
 See [local review](docs/LOCAL_REVIEW.md) for setup, contracts, verified scenarios and demo limitations. GitFlow conventions are in [CONTRIBUTING](CONTRIBUTING.md).
 
+The [local authorship record](docs/AUTHORSHIP_ALLOCATION.md) documents the requested allocation of shared planning credit, the technical work performed by Miguel and the original commit backups.
+
