@@ -1,0 +1,16 @@
+original,allocated,author,email,merge,subject
+e29228776b0d0bc7f2ef3bcc1ce4e76cac59ff86,51eecf939461061cab5819b16c9d65b4903d9e9a,MIguelAngelES7,95198651+MiguelAngel0107@users.noreply.github.com,False,feat(app): add Vue PrimeVue Material and bilingual application shell
+beeff2a554775741326a6d079acee4b70a137fe2,fff7b4fe2f479a553bc7de5c12951b3269ceafe1,JuanManuel312,103543254+JuanManuel312@users.noreply.github.com,True,chore(gitflow): integrate application foundation
+65d32b9f48af659d49fd4e93cbcf29e5ff38885d,a308c5cf2315f6245b0d136db935425d5a8dec2d,SebastianGutarra,166082725+SebastianGutarra@users.noreply.github.com,False,feat(purchases): enforce tenant scoped credit purchase rules and local persistence
+c5452411dab7e287be97f231d04fb6e84e3fb932,6efa9fc2eaf07bcff1dab3b56b0be2b625e23511,MIguelAngelES7,95198651+MiguelAngel0107@users.noreply.github.com,False,feat(purchases): add dashboard supplier list filters and purchase registration
+b64c67d44a06c687840202cae2e998e3cde42df7,921195f27275ba572724af5d1f6a2998600c110c,JuanManuel312,103543254+JuanManuel312@users.noreply.github.com,True,chore(gitflow): integrate accounts payable feature
+ee7150554cec8995da725ae4c050c04c15170beb,f27e3a81f6141025a07e0eb2fcea8ace36fad5c8,SebastianGutarra,166082725+SebastianGutarra@users.noreply.github.com,False,feat(payments): add payment history and enforce remaining balance
+9625af0ffff08f701a78ae20e25b93ca85aa35c4,4fb38a0bdd0ba52c76f61db466276d85fe8363da,MIguelAngelES7,95198651+MiguelAngel0107@users.noreply.github.com,True,chore(gitflow): integrate purchase payments
+8f503676c179c5299a2889a057d55177050e9185,c2c97ce06ca3c6c1d85b4f71d7cef4a7b31eeef7,JuanManuel312,103543254+JuanManuel312@users.noreply.github.com,False,fix(payments): connect history records and translated heading
+c907c5a77a7437b601a1292fdc8d00d184af6ed7,1144d640500387d75f8979f8bd7ae3f827ef5e03,SebastianGutarra,166082725+SebastianGutarra@users.noreply.github.com,False,test(tb1): verify browser payment flow and accessible navigation
+f9cda20685ff33f9f849d9fc58b9512992072b87,e26eda3e34eb3f8f76709d1ff258ab8dd420a898,MIguelAngelES7,95198651+MiguelAngel0107@users.noreply.github.com,False,docs(tb1): document local execution contracts and release workflow
+5895830e497de85857ed0778a437fb8e4e4d4974,69da058557b5dfab21d3f411be4fe82b5bb3abb3,JuanManuel312,103543254+JuanManuel312@users.noreply.github.com,True,chore(gitflow): integrate local quality checks
+fa9155c0d09976a5afd240749fcbf0fad7e7ce26,e6c572172c84ea9df76420d4f579a161025e55e6,SebastianGutarra,166082725+SebastianGutarra@users.noreply.github.com,False,fix(i18n): preserve UTF-8 Spanish and page metadata
+1cf715d6ec5aba8fdc3156cab2081be013d6e474,581496a2bff53ee98cb3239d1d18ae00237e76f5,MIguelAngelES7,95198651+MiguelAngel0107@users.noreply.github.com,True,chore(gitflow): integrate text encoding correction
+799dbe30c405672e135baa29ae4191ae70732a94,b472a7cc720be4600f1f149cf42defe8fa3cfaef,JuanManuel312,103543254+JuanManuel312@users.noreply.github.com,False,fix(payments): make payment history readable on desktop and mobile
+f4d367fa18fab41408a37bda873325078618a2d4,6eafa16e8980d1966da4ed47ffd65d89edb2a612,SebastianGutarra,166082725+SebastianGutarra@users.noreply.github.com,True,chore(gitflow): integrate payment history layout
