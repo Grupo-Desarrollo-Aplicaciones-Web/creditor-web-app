@@ -1,37 +1,31 @@
 <script setup>
-import { watch, ref, nextTick } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import Button from 'primevue/button';
-import WorkspaceStatus from './components/WorkspaceStatus.vue';
-import { locale, setLocale, t } from './i18n/index.js';
-const route = useRoute();
-const menuOpen = ref(false);
-async function closeMenu() { menuOpen.value = false; await nextTick(); document.getElementById('menu-toggle')?.focus(); }
-watch(() => route.path, async () => { await nextTick(); document.getElementById('main-content')?.focus(); });
-const landingUrl = import.meta.env.VITE_LANDING_URL || 'http://localhost:5173/creditor-landing-page/';
-const logoUrl = `${import.meta.env.BASE_URL}favicon.svg`;
-const links = [ ['dashboard', 'pi-chart-bar'], ['purchases', 'pi-receipt'], ['suppliers', 'pi-building'] ];
-watch([locale, () => route.path], () => {
-  document.documentElement.lang = locale.value;
-  document.title = `${t(route.meta.title || 'nav.dashboard')} · CREDITOR`;
-  menuOpen.value = false;
-}, { immediate: true });
+import { locale, setLocale } from './i18n/index.js';
+import { navigation, tr } from './finance/copy.js';
+import { demoRole, memoryMode } from './finance/store.js';
+import './finance/finance.css';
+const route=useRoute(); const menuOpen=ref(false);
+const current=computed(()=>navigation.find(n=>n[0]===route.params.section));
+async function closeMenu(){menuOpen.value=false;await nextTick();document.getElementById('finance-menu')?.focus();}
+watch([()=>route.path,locale],async()=>{menuOpen.value=false;document.documentElement.lang=locale.value;document.title=(current.value?tr(current.value[2],current.value[3]):'CREDITOR')+' · CREDITOR Demo';await nextTick();document.getElementById('finance-main')?.focus();},{immediate:true});
 </script>
-
 <template>
-  <a class="skip-link" href="#main-content">{{ t('common.skip') }}</a>
-  <div class="app-layout">
-    <aside id="workspace-navigation" class="sidebar" @keydown.esc="closeMenu" :class="{ 'is-open': menuOpen }">
-      <RouterLink class="brand" to="/dashboard" aria-label="CREDITOR"><img :src="logoUrl" alt="" /><span>CREDITOR<span class="brand-sub">{{ t('dashboard.eyebrow') }}</span></span></RouterLink>
-      <div class="workspace"><span class="workspace-icon">MS</span><div><strong>{{ t('common.business') }}</strong><small>{{ t('common.businessType') }}</small></div><span class="workspace-dot" aria-hidden="true"></span></div>
-      <nav :aria-label="t('nav.menu')"><RouterLink v-for="[key, icon] in links" :key="key" :to="`/${key}`" class="nav-link"><i class="pi" :class="icon" aria-hidden="true"></i>{{ t(`nav.${key}`) }}</RouterLink></nav>
-      <div class="sidebar-bottom"><span class="demo-pill"><span aria-hidden="true"></span>{{ t('common.demo') }}</span><p>{{ t('common.demoNotice') }}</p><a :href="landingUrl" class="about-link">{{ t('nav.landing') }}<i class="pi pi-arrow-up-right" aria-hidden="true"></i></a></div>
+  <a class="skip-link" href="#finance-main">{{ tr('Saltar al contenido','Skip to content') }}</a>
+  <div class="finance-app">
+    <aside id="finance-navigation" class="f-sidebar" :class="{'f-is-open':menuOpen}" @keydown.esc="closeMenu">
+      <RouterLink to="/finance/overview" class="f-brand" aria-label="CREDITOR"><span class="f-logo">C<span></span></span><span>CREDITOR<small>{{ tr('FINANZAS CON CONTEXTO','FINANCE WITH CONTEXT') }}</small></span></RouterLink>
+      <div class="f-workspace-label"><span>AS</span><div><strong>Andes Studio</strong><small>{{ tr('Espacio ficticio de aprendizaje','Fictional learning workspace') }}</small></div><i class="pi pi-angle-down" aria-hidden="true"></i></div>
+      <span class="f-nav-caption">{{ tr('TU ESPACIO FINANCIERO','YOUR FINANCIAL WORKSPACE') }}</span>
+      <nav :aria-label="tr('Navegación principal','Main navigation')"><RouterLink v-for="n in navigation" :key="n[0]" :to="'/finance/'+n[0]" class="f-nav-link"><i :class="'pi '+n[1]" aria-hidden="true"></i><span>{{ tr(n[2],n[3]) }}</span><span v-if="n[0]==='reconciliation'" class="f-nav-dot" aria-hidden="true"></span></RouterLink></nav>
+      <div class="f-sidebar-bottom"><span><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ tr('MODO DEMOSTRACIÓN','DEMONSTRATION MODE') }}</span><p>{{ tr('Explora con datos ficticios. Tu banco permanece desconectado.','Explore with fictional data. Your bank stays disconnected.') }}</p><RouterLink to="/finance/guide">{{ tr('Aprender a usar CREDITOR','Learn to use CREDITOR') }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i></RouterLink></div>
     </aside>
-    <div v-if="menuOpen" class="sidebar-backdrop" @click="closeMenu" aria-hidden="true"></div>
-    <div class="content-shell">
-      <header class="topbar"><Button id="menu-toggle" aria-controls="workspace-navigation" class="menu-toggle" icon="pi pi-bars" :aria-label="t('nav.menu')" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen" text /><div class="breadcrumb"><span>CREDITOR</span><span aria-hidden="true">/</span><strong>{{ t(route.meta.title || 'nav.dashboard') }}</strong></div><div class="topbar-right"><label for="language" class="sr-only">{{ t('nav.language') }}</label><i class="pi pi-globe" aria-hidden="true"></i><select id="language" :value="locale" @change="setLocale($event.target.value)"><option value="en-US">English</option><option value="es-419">Español</option></select><span class="avatar" :aria-label="t('common.demo')">MS</span></div></header>
-      <main id="main-content" tabindex="-1"><WorkspaceStatus /><RouterView /></main>
-      <footer class="app-footer"><span>© 2026 CREDITOR · {{ t('common.demo') }}</span><div><RouterLink to="/terms">{{ t('legal.terms') }}</RouterLink><RouterLink to="/privacy">{{ t('legal.privacy') }}</RouterLink></div></footer>
+    <button v-if="menuOpen" class="f-backdrop" :aria-label="tr('Cerrar navegación','Close navigation')" @click="closeMenu"></button>
+    <div class="f-content-shell">
+      <header class="f-topbar"><div class="f-topbar-left"><button id="finance-menu" class="f-mobile-menu f-icon-button" aria-controls="finance-navigation" :aria-expanded="menuOpen" :aria-label="tr('Abrir navegación','Open navigation')" @click="menuOpen=!menuOpen"><i class="pi pi-bars" aria-hidden="true"></i></button><span class="f-breadcrumb">{{ tr('Mi espacio','My workspace') }} <i class="pi pi-angle-right" aria-hidden="true"></i> <strong>{{ current?tr(current[2],current[3]):'CREDITOR' }}</strong></span></div><div class="f-topbar-controls"><label><i class="pi pi-globe" aria-hidden="true"></i><span class="sr-only">{{ tr('Idioma','Language') }}</span><select id="language" :value="locale" @change="setLocale($event.target.value)"><option value="en-US">English</option><option value="es-419">Español</option></select></label><label><span class="f-role-caption">{{ tr('Rol demo','Demo role') }}</span><select id="demo-role" v-model="demoRole"><option>Owner</option><option>FinanceAdmin</option><option>Viewer</option></select></label><span class="f-user-avatar" :title="tr('Operador ficticio','Fictional operator')">AR</span></div></header>
+      <div class="f-demo-banner"><span><i class="pi pi-flask" aria-hidden="true"></i><strong>{{ tr('Datos de demostración','Demonstration data') }}</strong> <span>{{ tr('API falsa en el navegador · sin operaciones reales','Fake API in your browser · no real transactions') }}</span></span><span>{{ memoryMode?tr('Solo esta sesión','This session only'):tr('Guardado local','Saved locally') }} <i class="pi pi-check-circle" aria-hidden="true"></i></span></div>
+      <main id="finance-main" tabindex="-1" class="f-main"><RouterView /></main>
+      <footer class="f-footer"><span>© 2026 CREDITOR · {{ tr('Prototipo académico de Aplicaciones Web','Academic Web Applications prototype') }}</span><div><RouterLink to="/finance/guide">{{ tr('Guía de la demo','Demo guide') }}</RouterLink><RouterLink to="/terms">{{ tr('Términos','Terms') }}</RouterLink><RouterLink to="/privacy">{{ tr('Privacidad','Privacy') }}</RouterLink></div></footer>
     </div>
   </div>
 </template>
