@@ -1,26 +1,17 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
-import DashboardView from './views/DashboardView.vue';
-import PurchasesView from './views/PurchasesView.vue';
-import PurchaseFormView from './views/PurchaseFormView.vue';
-import PurchaseDetailView from './views/PurchaseDetailView.vue';
-import SuppliersView from './views/SuppliersView.vue';
-import PaymentFormView from './views/PaymentFormView.vue';
+import FinanceWorkspace from './finance/FinanceWorkspace.vue';
+import FinanceNotFound from './finance/FinanceNotFound.vue';
 import LegalView from './views/LegalView.vue';
-import NotFoundView from './views/NotFoundView.vue';
-
-export default createRouter({
-  history: createWebHashHistory(),
-  routes: [
-    { path: '/', redirect: '/dashboard' },
-    { path: '/dashboard', component: DashboardView, meta: { title: 'nav.dashboard' } },
-    { path: '/purchases', component: PurchasesView, meta: { title: 'nav.purchases' } },
-    { path: '/purchases/new', component: PurchaseFormView, meta: { title: 'purchase.new' } },
-    { path: '/purchases/:id', component: PurchaseDetailView, meta: { title: 'purchase.details' } },
-    { path: '/purchases/:id/payments/new', component: PaymentFormView, meta: { title: 'payment.new' } },
-    { path: '/suppliers', component: SuppliersView, meta: { title: 'nav.suppliers' } },
-    { path: '/terms', component: LegalView, meta: { title: 'legal.terms' } },
-    { path: '/privacy', component: LegalView, meta: { title: 'legal.privacy' } },
-    { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { title: 'common.notFound' } },
-  ],
-  scrollBehavior: () => ({ top: 0 }),
-});
+import { navigation } from './finance/copy.js';
+const router=createRouter({history:createWebHashHistory(),routes:[
+  {path:'/',redirect:'/finance/overview'}, {path:'/finance',redirect:'/finance/overview'},
+  {path:'/finance/:section',component:FinanceWorkspace},
+  {path:'/dashboard',redirect:'/finance/overview'},
+  {path:'/purchases/new',redirect:'/finance/obligations?new=obligation'},
+  {path:'/purchases/:pathMatch(.*)*',redirect:'/finance/obligations'},
+  {path:'/suppliers',redirect:'/finance/funds'},
+  {path:'/terms',component:LegalView},{path:'/privacy',component:LegalView},
+  {path:'/:pathMatch(.*)*',component:FinanceNotFound},
+],scrollBehavior:()=>({top:0})});
+router.beforeEach(to=>to.params.section&&!navigation.some(n=>n[0]===to.params.section)?'/not-found':true);
+export default router;
