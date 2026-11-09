@@ -16,7 +16,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5174. With `VITE_API_BASE_URL=http://127.0.0.1:5188/api/v1`, CREDITOR opens the connected workspace. Create a fictional business and sign in. The API enforces its roles and business boundary. The bearer token stays in memory, so a full browser reload requires signing in again.
+Open http://127.0.0.1:5174. With `VITE_API_BASE_URL=http://127.0.0.1:5188/api/v1`, CREDITOR opens the practice dashboard. Select **Sign in to my business** to create a fictional business or sign in. The authenticated workspace shares the menu, quick actions, balance panel and reports design. The API enforces its roles and business boundary. The bearer token stays in memory, so a full browser reload requires signing in again.
 
 ## Domain boundaries
 
@@ -25,7 +25,7 @@ Open http://127.0.0.1:5174. With `VITE_API_BASE_URL=http://127.0.0.1:5188/api/v1
 | `contexts/identity` | Login, business registration, session expiry and access. |
 | `contexts/accounts-payable` | Suppliers, credit purchases, payment history, protected documents and CSV. |
 | `contexts/treasury` | Parties, accounts, projects, manual movements and ownership allocations. |
-| `contexts/reporting` | Browser demo statement projections. Connected reports use payable CSV and Treasury project/owner queries. |
+| `contexts/reporting` | Account statements for both modes. The connected statement reads Treasury accounts, entries and allocations through the API. |
 | `shared` | HTTP transport, date and amount helpers, and shared UI operations. |
 | `demo` and `finance` | Existing practice workspace and browser adapter. |
 
@@ -43,4 +43,4 @@ npm run test:e2e:connected
 Remove-Item Env:CREDITOR_E2E_API
 ```
 
-The suite starts Vite on 5174 so requests use the API's local CORS configuration. It covers a purchase with a partial payment and private receipt, Treasury ownership classification, and a read-only member with tenant separation. The result is written to `artifacts/connected-e2e.xml`. Use `npm run test:e2e` for the separate browser demo regression suite.
+The suite starts Vite on 5174 to use the API's local CORS configuration. Set CREDITOR_E2E_WEB_PORT and configure a matching API origin to run on another port. It covers a purchase with a partial payment and private receipt, Treasury ownership classification, and a read-only member with tenant separation. The result is written to `artifacts/connected-e2e.xml`. Use `npm run test:e2e` for the separate browser demo regression suite.

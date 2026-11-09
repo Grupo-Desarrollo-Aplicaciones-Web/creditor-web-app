@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, reactive, shallowRef } from 'vue';
+import { computed, nextTick, onMounted, reactive, shallowRef } from 'vue';
+import { useRoute } from 'vue-router';
 import Button from 'primevue/button';
 import { tr, formatDate, formatMoney } from '../../../i18n/index.js';
 import { toCents } from '../../../shared/domain/amounts.js';
@@ -10,6 +11,10 @@ import { createTreasuryCommand, useTreasury } from '../application/use-treasury.
 import TreasuryMovementForm from './TreasuryMovementForm.vue';
 import AllocationForm from './AllocationForm.vue';
 
+const props = defineProps({ section: { type: String, default: 'money' } });
+const route = useRoute();
+const isBusiness = computed(() => props.section === 'business');
+const initialDirection = computed(() => route.query.entry === 'out' ? 'out' : 'in');
 const api = createTreasuryApi(http);
 const { parties, accounts, funds, projects, movements, accountId, loading, loadingMovements, error, selectAccount, refresh } = useTreasury(api);
 const action = useAction();
@@ -70,24 +75,31 @@ function openProject(id) {
   return action.run(async () => { summary.value = await api.projectSummary(id); });
 }
 
-onMounted(() => refresh());
+onMounted(async () => {
+  await refresh();
+  if (['in', 'out'].includes(route.query.entry)) {
+    await nextTick();
+    document.getElementById(selected.value ? 'record-movement' : 'register-account')?.focus();
+  }
+});
 </script>
 
 <template>
-  <section class="surface connected-card">
-    <h1>{{ tr('Tesorería', 'Treasury') }}</h1>
-    <p>{{ tr('Registra movimientos manuales y separa el saldo de la cuenta del dinero asignado a cada dueño.', 'Record manual movements and distinguish the account balance from funds assigned to each owner.') }}</p>
-    <Button severity="secondary" :label="tr('Actualizar', 'Refresh')" :disabled="busy || loading" @click="refresh()" />
-    <p v-if="loading" role="status">{{ tr('Cargando tesorería…', 'Loading treasury…') }}</p>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="actionError" role="alert">{{ actionError }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
-  </section>
+  <div class="f-page f-connected-page f-connected-stack">
+    <header class="f-page-head"><div><span class="f-eyebrow">{{ tr('PASO A PASO', 'STEP BY STEP') }}</span>
+      <h1>{{ isBusiness ? tr('Mi negocio', 'My business') : tr('Entradas y salidas', 'Money in and out') }}</h1>
+      <p>{{ isBusiness ? tr('Organiza personas, trabajos y fondos.', 'Organize people, projects and funds.') : tr('Registra lo que entra o sale y revisa tus saldos.', 'Record money in or out and check your balances.') }}</p></div>
+      <Button severity="secondary" :label="tr('Actualizar', 'Refresh')" :disabled="busy || loading" @click="refresh()" />
+    </header>
+  <p v-if="loading" role="status">{{ tr('Cargando tesorería…', 'Loading treasury…') }}</p>
+  <p v-if="error" class="f-error" role="alert">{{ error }}</p>
+  <p v-if="actionError" class="f-error" role="alert">{{ actionError }}</p>
+  <p v-if="notice" class="f-success" role="status">{{ notice }}</p>
 
-  <div v-if="canWrite" class="connected-grid">
-    <section class="surface connected-card">
-      <h2>{{ tr('Registrar persona o empresa', 'Register person or company') }}</h2>
-      <form class="connected-form" @submit.prevent="saveParty">
+  <div v-if="canWrite" class="f-connected-grid">
+    <section v-if="isBusiness" class="f-card">
+        <h2>{{ tr('Registrar persona o empresa', 'Register person or company') }}</h2>
+      <form class="f-connected-form" @submit.prevent="saveParty">
         <label>{{ tr('Nombre de la parte', 'Party name') }}<input v-model.trim="party.name" required minlength="2" maxlength="120" /></label>
         <label>{{ tr('Tipo de parte', 'Party type') }}<select v-model="party.type">
           <option value="person">{{ tr('Persona', 'Person') }}</option><option value="company">{{ tr('Empresa', 'Company') }}</option>
@@ -95,9 +107,10 @@ onMounted(() => refresh());
         <Button type="submit" :disabled="busy || loading" :label="tr('Guardar parte', 'Save party')" />
       </form>
     </section>
-    <section class="surface connected-card">
-      <h2>{{ tr('Registrar cuenta', 'Register account') }}</h2>
-      <form class="connected-form" @submit.prevent="saveAccount">
+    <section v-if="!isBusiness" class="f-card">
+        <h2 id="register-account" tabindex="-1">{{ tr('Registrar cuenta', 'Register account') }}</h2>
+        <p v-if="!parties.length && !loading">{{ tr('Primero registra a la persona o empresa titular.', 'First register the person or company that holds the account.') }} <RouterLink to="/workspace/business" class="f-text-link">{{ tr('Ir a Mi negocio', 'Go to My business') }}</RouterLink></p>
+      <form class="f-connected-form" @submit.prevent="saveAccount">
         <label>{{ tr('Nombre de cuenta', 'Account name') }}<input v-model.trim="account.name" required minlength="2" maxlength="120" /></label>
         <label>{{ tr('Titular', 'Holder') }}<select v-model="account.holderId" required>
           <option value="" disabled>{{ tr('Elige un titular', 'Choose a holder') }}</option>
@@ -111,9 +124,9 @@ onMounted(() => refresh());
         <Button type="submit" :disabled="busy || loading || !parties.length" :label="tr('Guardar cuenta', 'Save account')" />
       </form>
     </section>
-    <section class="surface connected-card">
-      <h2>{{ tr('Registrar proyecto', 'Register project') }}</h2>
-      <form class="connected-form" @submit.prevent="saveProject">
+    <section v-if="isBusiness" class="f-card">
+        <h2>{{ tr('Registrar proyecto', 'Register project') }}</h2>
+      <form class="f-connected-form" @submit.prevent="saveProject">
         <label>{{ tr('Nombre del proyecto', 'Project name') }}<input v-model.trim="project.name" required minlength="2" maxlength="120" /></label>
         <label>{{ tr('Dueño del proyecto', 'Project owner') }}<select v-model="project.ownerId" required>
           <option value="" disabled>{{ tr('Elige un dueño', 'Choose an owner') }}</option>
@@ -130,28 +143,28 @@ onMounted(() => refresh());
     </section>
   </div>
 
-  <section class="surface connected-card">
+  <section class="f-card">
     <h2>{{ tr('Cuentas y fondos', 'Accounts and funds') }}</h2>
     <p v-if="!accounts.length && !loading">{{ tr('Aún no hay cuentas.', 'There are no accounts yet.') }}</p>
-    <label v-if="accounts.length">{{ tr('Cuenta activa', 'Active account') }}
+    <label v-if="accounts.length" class="f-connected-picker">{{ tr('Cuenta activa', 'Active account') }}
       <select :value="accountId" :disabled="busy || loading" @change="selectAccount($event.target.value)">
         <option v-for="item in accounts" :key="item.id" :value="item.id">{{ item.name }} ({{ item.currency }})</option>
       </select>
     </label>
-    <dl v-if="selected && position">
+    <dl v-if="selected && position" class="f-mini-list">
       <div><dt>{{ tr('Saldo de cuenta', 'Account balance') }}</dt><dd data-testid="cash-balance">{{ money(position.cashBalance, selected.currency) }}</dd></div>
       <div><dt>{{ tr('Saldo sin asignar', 'Unassigned balance') }}</dt><dd data-testid="unassigned-balance">{{ money(position.unassignedBalance, selected.currency) }}</dd></div>
       <div v-for="owner in position.owners" :key="owner.ownerId"><dt>{{ partyNames.get(owner.ownerId) }}</dt><dd>{{ money(owner.balance, selected.currency) }}</dd></div>
     </dl>
   </section>
 
-  <section v-if="canWrite && selected" class="surface connected-card">
-    <h2>{{ tr('Registrar movimiento', 'Record movement') }}</h2>
-    <TreasuryMovementForm :key="selected.id" :account="selected" :parties="parties" :projects="projects"
+  <section v-if="!isBusiness && canWrite && selected" class="f-card">
+    <h2 id="record-movement" tabindex="-1">{{ tr('Registrar movimiento', 'Record movement') }}</h2>
+    <TreasuryMovementForm :key="selected.id + initialDirection" :account="selected" :initial-direction="initialDirection" :parties="parties" :projects="projects"
       :busy="busy || loading || loadingMovements" :save="saveMovement" />
   </section>
 
-  <section v-if="selected" class="surface connected-card">
+  <section v-if="!isBusiness && selected" class="f-card">
     <h2>{{ tr('Historial de movimientos', 'Movement history') }}</h2>
     <p v-if="loadingMovements" role="status">{{ tr('Cargando movimientos…', 'Loading movements…') }}</p>
     <p v-else-if="!movements.length">{{ tr('Aún no hay movimientos.', 'There are no movements yet.') }}</p>
@@ -165,9 +178,9 @@ onMounted(() => refresh());
     </ul>
   </section>
 
-  <section v-if="projects.length" class="surface connected-card">
+  <section v-if="isBusiness && projects.length" class="f-card">
     <h2>{{ tr('Resumen por proyecto', 'Project summary') }}</h2>
-    <div class="connected-inline">
+    <div class="f-connected-inline">
       <Button v-for="item in projects" :key="item.id" severity="secondary" :label="item.name" :disabled="busy" @click="openProject(item.id)" />
     </div>
     <div v-if="summary">
@@ -176,4 +189,5 @@ onMounted(() => refresh());
       <p v-for="item in summary.currencies" :key="item.currency">{{ item.currency }} · {{ tr('Neto registrado', 'Recorded net') }} {{ money(item.net, item.currency) }}</p>
     </div>
   </section>
+  </div>
 </template>

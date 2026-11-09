@@ -17,7 +17,7 @@ async function submit() {
 <template>
   <details>
     <summary>{{ tr('Clasificar remanente', 'Classify remaining funds') }}</summary>
-    <form class="connected-form" @submit.prevent="submit">
+    <form class="f-connected-form" @submit.prevent="submit">
       <AllocationFields v-model="rows" :parties="parties" :projects="projects" />
       <Button type="submit" :disabled="busy || !rows.length" :label="tr('Guardar asignaciones', 'Save allocations')" />
     </form>

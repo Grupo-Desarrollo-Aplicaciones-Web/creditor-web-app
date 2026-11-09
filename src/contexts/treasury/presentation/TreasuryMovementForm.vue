@@ -5,8 +5,8 @@ import { tr } from '../../../i18n/index.js';
 import { businessToday } from '../../../shared/domain/dates.js';
 import AllocationFields from './AllocationFields.vue';
 
-const props = defineProps({ account: Object, parties: Array, projects: Array, busy: Boolean, save: Function });
-const draft = reactive({ direction: 'in', kind: 'income', amount: '', reference: '', description: '',
+const props = defineProps({ account: Object, parties: Array, projects: Array, busy: Boolean, save: Function, initialDirection: { type: String, default: 'in' } });
+const draft = reactive({ direction: props.initialDirection, kind: props.initialDirection === 'out' ? 'expense' : 'income', amount: '', reference: '', description: '',
   bookedOn: businessToday(), counterpartyId: props.account.holderId });
 const allocations = ref([]);
 
@@ -25,8 +25,8 @@ async function submit() {
 </script>
 
 <template>
-  <form class="connected-form" @submit.prevent="submit">
-    <div class="connected-grid">
+  <form class="f-connected-form" @submit.prevent="submit">
+    <div class="f-connected-grid">
       <label>{{ tr('Dirección', 'Direction') }}<select v-model="draft.direction" @change="draft.kind = draft.direction === 'in' ? 'income' : 'expense'">
         <option value="in">{{ tr('Ingreso', 'Inflow') }}</option><option value="out">{{ tr('Salida', 'Outflow') }}</option>
       </select></label>

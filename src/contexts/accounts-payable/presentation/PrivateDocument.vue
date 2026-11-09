@@ -31,16 +31,16 @@ function upload(event) {
 <template>
   <details>
     <summary>{{ label }}</summary>
-    <div class="connected-inline">
+    <div class="f-connected-inline">
       <Button type="button" severity="secondary" :disabled="busy" :label="tr('Descargar', 'Download')" @click="download" />
-      <form v-if="canWrite" class="connected-inline" @submit.prevent="upload">
+      <form v-if="canWrite" class="f-connected-inline" @submit.prevent="upload">
         <label>{{ tr('Archivo', 'File') }}
           <input type="file" accept=".pdf,.jpg,.jpeg,.png" required @change="selected = $event.target.files[0]" />
         </label>
         <Button type="submit" :disabled="busy || !selected" :label="tr('Adjuntar', 'Attach')" />
       </form>
     </div>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
+    <p v-if="error" class="f-error" role="alert">{{ error }}</p>
+    <p v-if="notice" class="f-success" role="status">{{ notice }}</p>
   </details>
 </template>

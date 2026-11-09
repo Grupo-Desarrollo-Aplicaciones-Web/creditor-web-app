@@ -7,13 +7,18 @@ const api = process.env.CREDITOR_E2E_API;
 async function register(page) {
   const email = 'demo-' + randomUUID() + '@example.com';
   await page.goto('/');
+  await expect(page.locator('.f-overview-hero')).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in to my business' }).click();
+  await expect(page.locator('.f-sidebar')).toBeVisible();
   await page.getByRole('button', { name: 'Create a business', exact: true }).click();
   await page.getByLabel('Business', { exact: true }).fill('DEMO connected business');
   await page.getByLabel('Name', { exact: true }).fill('Demo Owner');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Create business', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Accounts payable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  await expect(page.locator('.f-overview-hero')).toBeVisible();
+  await expect(page.locator('.f-connected-banner')).toBeVisible();
   return email;
 }
 
@@ -21,11 +26,14 @@ async function login(page, email) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Accounts payable' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+  await expect(page.locator('.f-overview-hero')).toBeVisible();
+  await expect(page.locator('.f-connected-banner')).toBeVisible();
 }
 
-test('Vue saves a credit purchase and payment in PostgreSQL and retrieves the private receipt', async ({ page, request }) => {
+test('Vue saves a credit purchase and payment through the API and retrieves the private receipt', async ({ page, request }) => {
   const email = await register(page);
+  await page.getByRole('button', { name: /I bought on credit/ }).click();
   await page.getByLabel('Supplier name').fill('DEMO supplier');
   await page.getByRole('button', { name: 'Save supplier' }).click();
   await expect(page.getByText('Supplier registered.')).toBeVisible();
@@ -58,6 +66,8 @@ test('Vue saves a credit purchase and payment in PostgreSQL and retrieves the pr
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await login(page, email);
+  await expect(page.locator('.f-compact-row')).toContainText('DEMO-100');
+  await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await page.getByRole('button', { name: 'DEMO-100' }).click();
   await expect(page.getByTestId('outstanding-balance')).toContainText('100.25');
   await expect(page.getByText('DEMO partial payment')).toBeVisible();
@@ -77,15 +87,17 @@ test('Vue saves a credit purchase and payment in PostgreSQL and retrieves the pr
 
 test('Treasury keeps the holder separate from the assigned owner in the real ledger', async ({ page }) => {
   await register(page);
-  await page.getByRole('link', { name: 'Treasury', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Treasury', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'My business', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My business', exact: true })).toBeVisible();
   await page.getByLabel('Party name').fill('Demo Holder');
   await page.getByRole('button', { name: 'Save party' }).click();
-  await expect(page.getByRole('combobox', { name: /^Holder/ }).locator('option')).toHaveText(['Choose a holder', 'Demo Holder']);
+  await expect(page.getByText('Party registered.')).toBeVisible();
   await page.getByLabel('Party name').fill('Demo Owner Co');
   await page.getByLabel('Party type').selectOption('company');
   await page.getByRole('button', { name: 'Save party' }).click();
-  await expect(page.getByRole('combobox', { name: /^Holder/ }).locator('option', { hasText: 'Demo Owner Co' })).toHaveCount(1);
+  await expect(page.getByLabel('Project owner').locator('option', { hasText: 'Demo Owner Co' })).toHaveCount(1);
+  await page.getByRole('link', { name: 'My money', exact: true }).click();
+  await page.getByRole('combobox', { name: /^Holder/ }).selectOption({ label: 'Demo Holder' });
 
   await page.getByLabel('Account name').fill('Demo USD Cash');
   await page.getByLabel('Account currency').selectOption('USD');
@@ -109,6 +121,14 @@ test('Treasury keeps the holder separate from the assigned owner in the real led
   await expect(page.getByTestId('cash-balance')).toContainText('100.25');
   await expect(page.getByTestId('unassigned-balance')).toContainText('20.15');
   await expect(page.locator('dt', { hasText: 'Demo Owner Co' }).locator('..').locator('dd')).toContainText('80.10');
+  await page.getByRole('link', { name: 'Reports', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Account statement', exact: true })).toBeVisible();
+  await expect(page.getByText('DEMO-CASH-01', { exact: true }).first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('.f-overview-hero')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('a Viewer can read only their business and receives no write controls', async ({ page, request }) => {
@@ -133,6 +153,7 @@ test('a Viewer can read only their business and receives no write controls', asy
   expect(viewer.status()).toBe(201);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await login(page, viewerEmail);
+  await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await expect(page.getByRole('button', { name: 'DEMO-VIEW' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save supplier' })).toHaveCount(0);
   await page.getByRole('button', { name: 'DEMO-VIEW' }).click();
@@ -140,6 +161,7 @@ test('a Viewer can read only their business and receives no write controls', asy
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await register(page);
+  await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await expect(page.getByText('There are no purchases yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'DEMO-VIEW' })).toHaveCount(0);
 });
