@@ -1,8 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, shallowRef } from 'vue';
 import Button from 'primevue/button';
-import { tr } from '../../../finance/copy.js';
-import { formatDate, formatMoney } from '../../../i18n/index.js';
+import { tr, formatDate, formatMoney } from '../../../i18n/index.js';
 import { toCents } from '../../../shared/domain/amounts.js';
 import { useAction } from '../../../shared/application/use-action.js';
 import { canWrite, http } from '../../identity/application/session.js';

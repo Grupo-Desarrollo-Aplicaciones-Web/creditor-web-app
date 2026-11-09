@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import Button from 'primevue/button';
-import { tr } from '../../../finance/copy.js';
+import { tr } from '../../../i18n/index.js';
 import AllocationFields from './AllocationFields.vue';
 
 const props = defineProps({ parties: Array, projects: Array, busy: Boolean, save: Function });

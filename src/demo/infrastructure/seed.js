@@ -1,11 +1,6 @@
-export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-export function shift(date, days) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
-export function monthDate(date, offset) {
-  const d = new Date(date + 'T12:00:00Z');
-  const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + offset);
-  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
-  return d.toISOString().slice(0, 10);
-}
+import { businessToday as today, monthDate, shiftDate as shift } from '../../shared/domain/dates.js';
+export { today, monthDate, shift };
+
 export function createFinanceSeed(date = today()) {
   const move = (id, accountId, signedCents, days, kind, reference, description, allocations, partyId = 'party-company') => ({ id, accountId, signedCents, bookedOn: shift(date, days), kind, reference, description, partyId, allocations, source: 'demo', createdBy: 'Demo operator', createdAt: date + 'T12:00:00Z', reversedBy: null, reversalOf: null, transferId: null });
   const line = (ownerId, projectId, cents) => ({ ownerId, projectId, responsibleId: 'party-self', cents });

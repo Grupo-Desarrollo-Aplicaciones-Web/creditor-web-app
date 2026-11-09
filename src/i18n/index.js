@@ -7,6 +7,7 @@ const fallback = import.meta.env.VITE_API_BASE_URL?.trim() ? 'en-US' : 'es-419';
 let saved;
 try { saved = localStorage.getItem('creditor.locale'); } catch { /* Language falls back to Spanish when storage is unavailable. */ }
 export const locale = ref(Object.hasOwn(resources, saved) ? saved : fallback);
+export const tr = (es, en) => locale.value === 'es-419' ? es : en;
 export function setLocale(value) {
   locale.value = Object.hasOwn(resources, value) ? value : fallback;
   try { localStorage.setItem('creditor.locale', locale.value); } catch { /* Current session remains usable. */ }

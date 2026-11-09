@@ -1,8 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive } from 'vue';
 import Button from 'primevue/button';
-import { formatDate, formatMoney, t } from '../../../i18n/index.js';
-import { tr } from '../../../finance/copy.js';
+import { formatDate, formatMoney, t, tr } from '../../../i18n/index.js';
 import { businessToday as today } from '../../../shared/domain/dates.js';
 import { toCents } from '../../../shared/domain/amounts.js';
 import { useAction } from '../../../shared/application/use-action.js';

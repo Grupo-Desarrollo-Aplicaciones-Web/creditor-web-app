@@ -1,11 +1,10 @@
 <script setup>
 import { ref } from 'vue';
 import Button from 'primevue/button';
-import { tr } from '../../../finance/copy.js';
+import { tr, t } from '../../../i18n/index.js';
 import { useAction } from '../../../shared/application/use-action.js';
 import { downloadFile } from '../../../shared/presentation/download.js';
 import { validateFile } from '../domain/attachments.js';
-import { t } from '../../../i18n/index.js';
 
 const props = defineProps({ label: String, request: Function, canWrite: Boolean });
 const selected = ref(null);

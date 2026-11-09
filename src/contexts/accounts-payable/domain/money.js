@@ -1,5 +1,6 @@
 export const MAX_AMOUNT_CENTS = 999_999_999;
-export const CURRENCIES = ['PEN', 'USD'];
+import { CURRENCIES } from '../../../shared/domain/amounts.js';
+export { CURRENCIES };
 
 export function parseAmount(value) {
   const text = String(value ?? '').trim().replace(',', '.');

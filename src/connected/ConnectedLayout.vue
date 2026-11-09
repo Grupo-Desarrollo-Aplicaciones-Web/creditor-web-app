@@ -1,23 +1,24 @@
 <script setup>
-import { watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { locale, setLocale } from '../i18n/index.js';
-import { tr } from '../finance/copy.js';
+import { locale, setLocale, tr } from '../i18n/index.js';
 import { signOut, user } from '../contexts/identity/application/session.js';
 import './connected.css';
 
 const route = useRoute();
 const router = useRouter();
+const main = ref(null);
+watch(() => route.path, async () => { await nextTick(); main.value?.focus(); });
 const logo = import.meta.env.BASE_URL + 'favicon.svg';
 watch(user, current => {
-  if (!current && route.path !== '/workspace/sign-in') router.replace('/workspace/sign-in');
+  if (!current && route.meta.requiresSession) router.replace('/workspace/sign-in');
 });
 watch(locale, language => { document.documentElement.lang = language; }, { immediate: true });
 </script>
 
 <template>
   <div class="connected-layout">
-    <a class="skip-link" href="#workspace-main">{{ tr('Saltar al contenido', 'Skip to content') }}</a>
+    <a class="skip-link" href="#workspace-main" @click.prevent="main?.focus()">{{ tr('Saltar al contenido', 'Skip to content') }}</a>
     <header class="connected-header">
       <RouterLink to="/workspace" class="connected-brand"><img :src="logo" alt="" />CREDITOR</RouterLink>
       <nav v-if="user" :aria-label="tr('Espacio de trabajo', 'Workspace')">
@@ -32,7 +33,7 @@ watch(locale, language => { document.documentElement.lang = language; }, { immed
       </label>
       <button v-if="user" type="button" class="connected-link" @click="signOut">{{ tr('Cerrar sesión', 'Sign out') }}</button>
     </header>
-    <main id="workspace-main" tabindex="-1">
+    <main ref="main" id="workspace-main" tabindex="-1">
       <p v-if="user" class="connected-user">{{ user.name }} · {{ user.role }}</p>
       <RouterView :key="user?.id ?? 'anonymous'" />
     </main>

@@ -1,5 +1,5 @@
-import { CURRENCIES, validDate } from '../../../finance/domain.js';
-import { today } from '../../../demo/infrastructure/seed.js';
+import { CURRENCIES } from '../../../shared/domain/amounts.js';
+import { businessToday as today, validDate } from '../../../shared/domain/dates.js';
 
 export const UNALLOCATED = '__unallocated__';
 export class ReportError extends Error {

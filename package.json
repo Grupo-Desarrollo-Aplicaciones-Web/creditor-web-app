@@ -10,6 +10,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:connected": "playwright test --config playwright.connected.config.js",
     "check": "npm run test && npm run build"
   },
   "dependencies": {

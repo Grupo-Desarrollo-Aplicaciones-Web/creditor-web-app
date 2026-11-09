@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute } from 'vue-router';
-import { tr } from '../finance/copy.js';
+import { tr } from '../i18n/index.js';
 const route = useRoute();
 </script>
 

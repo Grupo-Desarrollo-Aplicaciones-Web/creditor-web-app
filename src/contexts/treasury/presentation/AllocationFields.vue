@@ -1,5 +1,5 @@
 <script setup>
-import { tr } from '../../../finance/copy.js';
+import { tr } from '../../../i18n/index.js';
 const rows = defineModel({ type: Array, required: true });
 defineProps({ parties: Array, projects: Array });
 function add() {
