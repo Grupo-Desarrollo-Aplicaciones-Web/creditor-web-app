@@ -3,11 +3,12 @@ import en from './en.js';
 import es from './es.js';
 
 const resources = { 'en-US': en, 'es-419': es };
+const fallback = import.meta.env.VITE_API_BASE_URL?.trim() ? 'en-US' : 'es-419';
 let saved;
 try { saved = localStorage.getItem('creditor.locale'); } catch { /* Language falls back to Spanish when storage is unavailable. */ }
-export const locale = ref(saved in resources ? saved : 'es-419');
+export const locale = ref(Object.hasOwn(resources, saved) ? saved : fallback);
 export function setLocale(value) {
-  locale.value = value in resources ? value : 'es-419';
+  locale.value = Object.hasOwn(resources, value) ? value : fallback;
   try { localStorage.setItem('creditor.locale', locale.value); } catch { /* Current session remains usable. */ }
 }
 export function t(key, values = {}) {
