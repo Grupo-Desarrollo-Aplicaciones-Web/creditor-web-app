@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { locale, setLocale } from './i18n/index.js';
 import { navigation, taskGroups, groupForSection, tr } from './finance/copy.js';
 import { demoRole, memoryMode } from './finance/store.js';
+import { connected } from './contexts/identity/application/session.js';
 import './finance/finance.css';
 const logoUrl = `${import.meta.env.BASE_URL}favicon.svg`;
 const route=useRoute(); const menuOpen=ref(false);
@@ -17,9 +18,11 @@ let menuMedia;
 function closeDesktopMenu(){if(!menuMedia.matches)menuOpen.value=false;}
 onMounted(()=>{menuMedia=matchMedia('(max-width: 60rem)');menuMedia.addEventListener('change',closeDesktopMenu);});
 onBeforeUnmount(()=>menuMedia?.removeEventListener('change',closeDesktopMenu));
-watch([()=>route.path,locale],async()=>{menuOpen.value=false;document.documentElement.lang=locale.value;document.title=(current.value?tr(current.value[2],current.value[3]):'CREDITOR')+' · CREDITOR Demo';await nextTick();document.getElementById('finance-main')?.focus();},{immediate:true});
+watch([()=>route.path,locale],async()=>{menuOpen.value=false;document.documentElement.lang=locale.value;document.title=(current.value?tr(current.value[2],current.value[3]):'CREDITOR')+(route.meta.connected ? ' · CREDITOR' : ' · CREDITOR Demo');await nextTick();document.getElementById('finance-main')?.focus();},{immediate:true});
 </script>
 <template>
+  <RouterView v-if="route.meta.connected" />
+  <template v-else>
   <a class="skip-link" href="#finance-main">{{ tr('Saltar al contenido','Skip to content') }}</a>
   <div class="finance-app" :class="{'f-print-report':route.params.section==='reports'}">
     <aside ref="sidebar" id="finance-navigation" class="f-sidebar" :class="{'f-is-open':menuOpen}" @keydown.esc="closeMenu" @keydown.tab="trapMenu">
@@ -31,7 +34,7 @@ watch([()=>route.path,locale],async()=>{menuOpen.value=false;document.documentEl
           <i :class="'pi '+group.icon" aria-hidden="true"></i><span><strong>{{ tr(...group.label) }}</strong><small :id="'task-hint-'+group.id">{{ tr(...group.hint) }}</small></span>
         </RouterLink>
       </nav>
-      <div class="f-sidebar-bottom"><span><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ tr('MODO DEMOSTRACIÓN','DEMONSTRATION MODE') }}</span><p>{{ tr('Practica con datos de ejemplo.','Practice with example data.') }}</p><RouterLink to="/finance/guide" :aria-current="route.params.section==='guide'?'page':undefined">{{ tr('Necesito ayuda','I need help') }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i></RouterLink></div>
+      <div class="f-sidebar-bottom"><RouterLink v-if="connected" to="/workspace">{{ tr('Espacio conectado','Connected workspace') }}</RouterLink><span><i class="pi pi-circle-fill" aria-hidden="true"></i> {{ tr('MODO DEMOSTRACIÓN','DEMONSTRATION MODE') }}</span><p>{{ tr('Practica con datos de ejemplo.','Practice with example data.') }}</p><RouterLink to="/finance/guide" :aria-current="route.params.section==='guide'?'page':undefined">{{ tr('Necesito ayuda','I need help') }} <i class="pi pi-arrow-up-right" aria-hidden="true"></i></RouterLink></div>
     </aside>
     <button v-if="menuOpen" class="f-backdrop" :aria-label="tr('Cerrar navegación','Close navigation')" @click="closeMenu"></button>
     <div class="f-content-shell" :inert="menuOpen">
@@ -41,4 +44,5 @@ watch([()=>route.path,locale],async()=>{menuOpen.value=false;document.documentEl
       <footer class="f-footer"><span>© 2026 CREDITOR · {{ tr('Prototipo académico de Aplicaciones Web','Academic Web Applications prototype') }}</span><div><RouterLink to="/finance/guide">{{ tr('Ayuda','Help') }}</RouterLink><RouterLink to="/terms">{{ tr('Términos','Terms') }}</RouterLink><RouterLink to="/privacy">{{ tr('Privacidad','Privacy') }}</RouterLink></div></footer>
     </div>
   </div>
+  </template>
 </template>
