@@ -16,3 +16,11 @@
 .connected-form input, .connected-form select { width: 100%; min-width: 0; }
 .connected-layout [role="alert"] { color: #a52424; }
 .connected-footer { margin-top: 1rem; }
+
+.connected-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.connected-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.connected-table { overflow-x: auto; }
+.connected-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.connected-table :is(td, th) { padding: .55rem; border-bottom: 1px solid #e5e8f0; text-align: start; }
+.connected-layout details { margin-block: .6rem; }
+.connected-layout summary { cursor: pointer; padding-block: .35rem; }

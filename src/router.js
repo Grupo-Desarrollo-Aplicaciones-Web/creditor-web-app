@@ -11,7 +11,7 @@ const connectedRoutes = connected ? [{
   component: ConnectedLayout,
   meta: { connected: true },
   children: [
-    { path: '', component: () => import('./connected/ConnectedHome.vue'), meta: { requiresSession: true } },
+    { path: '', component: () => import('./contexts/accounts-payable/presentation/ConnectedPayablesView.vue'), meta: { requiresSession: true } },
     { path: 'sign-in', component: () => import('./contexts/identity/presentation/SignInView.vue') },
     { path: 'terms', component: () => import('./connected/ConnectedLegal.vue') },
     { path: 'privacy', component: () => import('./connected/ConnectedLegal.vue') },
