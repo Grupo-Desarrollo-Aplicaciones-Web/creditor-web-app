@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { tr } from './copy.js';
-import { today } from './seed.js';
+import { today } from '../demo/infrastructure/seed.js';
 const props=defineProps({field:Object,modelValue:[String,Number],invalid:Boolean,action:String});
 const emit=defineEmits(['update:modelValue']);
 const id=computed(()=>'finance-'+props.field.key);

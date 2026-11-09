@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useWorkspace } from '../stores/workspace.js';
-import { t, formatMoney } from '../i18n/index.js';
+import { useWorkspace } from '../application/workspace.js';
+import { t, formatMoney } from '../../../i18n/index.js';
 import { balanceCents } from '../domain/money.js';
-import PaymentForm from '../components/PaymentForm.vue';
-import EmptyState from '../components/EmptyState.vue';
+import PaymentForm from './PaymentForm.vue';
+import EmptyState from '../../../components/EmptyState.vue';
 const route = useRoute(); const router = useRouter(); const { state } = useWorkspace();
 const purchase = computed(() => state.purchases.find(item => item.id === route.params.id));
 const supplier = computed(() => state.suppliers.find(item => item.id === purchase.value?.supplierId));

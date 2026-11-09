@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { createLocalRepository, STORAGE_KEY, validateStoredData } from '../../src/data/local-repository.js';
-import { DEMO_ORGANIZATION_ID } from '../../src/data/seed.js';
-import { balanceCents } from '../../src/domain/money.js';
-import { validatePayment } from '../../src/domain/payments.js';
-import { validateFile, MAX_FILE_BYTES } from '../../src/domain/attachments.js';
+import { createLocalRepository, STORAGE_KEY, validateStoredData } from '../../src/contexts/accounts-payable/infrastructure/local-repository.js';
+import { DEMO_ORGANIZATION_ID } from '../../src/contexts/accounts-payable/infrastructure/seed.js';
+import { balanceCents } from '../../src/contexts/accounts-payable/domain/money.js';
+import { validatePayment } from '../../src/contexts/accounts-payable/domain/payments.js';
+import { validateFile, MAX_FILE_BYTES } from '../../src/contexts/accounts-payable/domain/attachments.js';
 import { memoryStorage } from './helpers.js';
 
 const purchaseInput = { supplierId: 'supplier-norte', reference: 'TEST-100', description: 'Grocery purchase', currency: 'PEN', amount: '100', purchasedOn: '2026-01-01', dueOn: '2026-12-30', voucher: null };

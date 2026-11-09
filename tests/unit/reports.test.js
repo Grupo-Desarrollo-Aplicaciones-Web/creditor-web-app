@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {createFinanceSeed} from '../../src/finance/seed.js';
-import {buildStatement,scopedAmount,statementCsv,movementsCsv,UNALLOCATED} from '../../src/finance/reports.js';
+import {createFinanceSeed} from '../../src/demo/infrastructure/seed.js';
+import {buildStatement,scopedAmount,statementCsv,movementsCsv,UNALLOCATED} from '../../src/contexts/reporting/domain/statements.js';
 const date='2030-11-02';
 const filters={currency:'PEN',accountId:'account-pen',ownerId:'',from:'2030-10-01',to:date};
 const report=(data,overrides={})=>buildStatement(data,{...filters,...overrides},date);

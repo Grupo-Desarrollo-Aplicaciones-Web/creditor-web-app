@@ -1,7 +1,7 @@
 import { createSeed, DEMO_ORGANIZATION_ID } from './seed.js';
 import { validatePurchase, validateSupplier } from '../domain/purchases.js';
 import { parseAmount, balanceCents, MAX_AMOUNT_CENTS, CURRENCIES } from '../domain/money.js';
-import { validDate } from '../domain/dates.js';
+import { validDate } from '../../../shared/domain/dates.js';
 import { validVoucher } from '../domain/attachments.js';
 import { validatePayment } from '../domain/payments.js';
 

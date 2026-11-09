@@ -1,5 +1,5 @@
 <script setup>
-import { t, formatMoney, formatDate } from '../i18n/index.js';
+import { t, formatMoney, formatDate } from '../../../i18n/index.js';
 import { balanceCents } from '../domain/money.js';
 import { purchaseStatus } from '../domain/purchases.js';
 import StatusBadge from './StatusBadge.vue';

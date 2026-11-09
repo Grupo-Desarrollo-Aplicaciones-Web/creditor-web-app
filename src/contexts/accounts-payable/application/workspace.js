@@ -1,5 +1,5 @@
 import { reactive, readonly } from 'vue';
-import { createLocalRepository } from '../data/local-repository.js';
+import { createLocalRepository } from '../infrastructure/local-repository.js';
 let repository;
 const state = reactive({ suppliers: [], purchases: [], payments: [], loading: true, error: null, notice: null });
 

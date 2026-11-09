@@ -1,9 +1,9 @@
 <script setup>
 import { ref } from 'vue';
 import Button from 'primevue/button';
-import { useWorkspace } from '../stores/workspace.js';
-import { t } from '../i18n/index.js';
-import ConfirmationDialog from './ConfirmationDialog.vue';
+import { useWorkspace } from '../application/workspace.js';
+import { t } from '../../../i18n/index.js';
+import ConfirmationDialog from '../../../components/ConfirmationDialog.vue';
 const { state, reload, reset, clearNotice } = useWorkspace();
 const confirmReset = ref(false);
 const resetError = ref(null);

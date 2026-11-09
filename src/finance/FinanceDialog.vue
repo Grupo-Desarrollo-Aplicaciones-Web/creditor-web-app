@@ -6,7 +6,7 @@ import FinanceField from './FinanceField.vue';
 import { useFinance } from './store.js';
 import { tr, kindLabel, errorMessage } from './copy.js';
 import { remaining, loanSchedule, cents, accountBalance, ownerBalance } from './domain.js';
-import { today, shift } from './seed.js';
+import { today, shift } from '../demo/infrastructure/seed.js';
 import { formatMoney } from '../i18n/index.js';
 
 const props = defineProps({ action: String, record: Object });

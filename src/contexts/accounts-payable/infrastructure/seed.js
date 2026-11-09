@@ -1,4 +1,4 @@
-import { today, shiftDate } from '../domain/dates.js';
+import { today, shiftDate } from '../../../shared/domain/dates.js';
 export const DEMO_ORGANIZATION_ID = 'demo-market-sol';
 
 export function createSeed(reference = today()) {

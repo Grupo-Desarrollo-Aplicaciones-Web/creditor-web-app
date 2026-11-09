@@ -1,13 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue';
 import Button from 'primevue/button';
-import { useWorkspace } from '../stores/workspace.js';
-import { t, formatMoney, formatDate } from '../i18n/index.js';
+import { useWorkspace } from '../application/workspace.js';
+import { t, formatMoney, formatDate } from '../../../i18n/index.js';
 import { balanceCents, summarizeByCurrency } from '../domain/money.js';
-import { dayDifference, today } from '../domain/dates.js';
-import PurchaseTable from '../components/PurchaseTable.vue';
-import EmptyState from '../components/EmptyState.vue';
-import ConfirmationDialog from '../components/ConfirmationDialog.vue';
+import { dayDifference, today } from '../../../shared/domain/dates.js';
+import PurchaseTable from './PurchaseTable.vue';
+import EmptyState from '../../../components/EmptyState.vue';
+import ConfirmationDialog from '../../../components/ConfirmationDialog.vue';
 const { state, reset } = useWorkspace();
 const confirmReset = ref(false);
 const resetError = ref(null);

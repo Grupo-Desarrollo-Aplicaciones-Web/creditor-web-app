@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest';
-import { createFinanceSeed } from '../../src/finance/seed.js';
+import { createFinanceSeed } from '../../src/demo/infrastructure/seed.js';
 import { executeCommand,validateFinanceData,accountBalance,ownerBalance,remaining,promiseStatus,loanSchedule,parseStatementCsv } from '../../src/finance/domain.js';
-import { createFakeApi,FINANCE_STORAGE_KEY } from '../../src/finance/fake-api.js';
+import { createFakeApi,FINANCE_STORAGE_KEY } from '../../src/demo/infrastructure/fake-api.js';
 const date='2030-11-01';
 function setup(){let seq=0;let data=createFinanceSeed(date);const context={role:'Owner',date,at:date+'T12:00:00Z',id:()=> 'new-'+(++seq)};return {get data(){return data;},run:(name,payload)=>{const next=executeCommand(data,name,payload,context);data=next.data;return next.result;}};}
 const payment=(amount='100')=>({id:'obligation-paper',accountId:'account-pen',ownerId:'party-company',amount,bookedOn:date,reference:'TEST-PAY-01',description:'Test partial payment'});

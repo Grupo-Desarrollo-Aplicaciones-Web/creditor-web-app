@@ -1,14 +1,14 @@
 <script setup>
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { useWorkspace } from '../stores/workspace.js';
-import { t, formatMoney, formatDate } from '../i18n/index.js';
+import { useWorkspace } from '../application/workspace.js';
+import { t, formatMoney, formatDate } from '../../../i18n/index.js';
 import { balanceCents, paidCents } from '../domain/money.js';
 import { purchaseStatus } from '../domain/purchases.js';
-import { dayDifference } from '../domain/dates.js';
-import StatusBadge from '../components/StatusBadge.vue';
-import EmptyState from '../components/EmptyState.vue';
-import PaymentHistory from '../components/PaymentHistory.vue';
+import { dayDifference } from '../../../shared/domain/dates.js';
+import StatusBadge from './StatusBadge.vue';
+import EmptyState from '../../../components/EmptyState.vue';
+import PaymentHistory from './PaymentHistory.vue';
 const route = useRoute(); const { state } = useWorkspace();
 const purchase = computed(() => state.purchases.find(item => item.id === route.params.id));
 const supplier = computed(() => state.suppliers.find(item => item.id === purchase.value?.supplierId));

@@ -1,4 +1,4 @@
-import { clone, executeCommand, validateFinanceData, FinanceError } from './domain.js';
+import { clone, executeCommand, validateFinanceData, FinanceError } from '../../finance/domain.js';
 import { createFinanceSeed } from './seed.js';
 
 export const FINANCE_STORAGE_KEY = 'creditor.finance.demo.v1';
