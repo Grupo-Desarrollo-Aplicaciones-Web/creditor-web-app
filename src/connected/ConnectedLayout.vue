@@ -22,6 +22,7 @@ watch(locale, language => { document.documentElement.lang = language; }, { immed
       <RouterLink to="/workspace" class="connected-brand"><img :src="logo" alt="" />CREDITOR</RouterLink>
       <nav v-if="user" :aria-label="tr('Espacio de trabajo', 'Workspace')">
         <RouterLink to="/workspace">{{ tr('Cuentas por pagar', 'Accounts payable') }}</RouterLink>
+        <RouterLink to="/workspace/treasury">{{ tr('Tesorería', 'Treasury') }}</RouterLink>
       </nav>
       <label>{{ tr('Idioma', 'Language') }}
         <select :value="locale" @change="setLocale($event.target.value)">
