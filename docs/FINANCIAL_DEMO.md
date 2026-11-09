@@ -9,11 +9,93 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5174/#/finance/overview. English is the default; Español selects es-419. Every module contains contextual guidance describing why it exists and how to use it. The Guide & activity page contains a full learning path.
+Open http://127.0.0.1:5174/#/finance/overview. Spanish is the default for first-time visits; saved language choices are respected. English remains available. Every module contains contextual guidance describing why it exists and how to use it. The Guide & activity page contains a full learning path.
 
 All names and starting records are fictional and marked DEMO. The account holder, counterparty, economic owner, project, responsible person and recording actor have separate meanings. An application's Owner permission is separate from economic ownership of money.
 
-## Modules and workflows
+## Original brand palette
+
+The financial workspace retains the initial CREDITOR colors from the application
+foundation (`51eecf9`), `src/styles.css`, `src/main.js`, and `public/favicon.svg`:
+indigo `#4338CA`, white surfaces, page background `#F5F6FA`, main text `#172033`,
+muted text `#5D687C`, and borders `#E5E8F0`. Navigation, links, the overview balance,
+chart, form guidance and the original SVG logo share that palette. Green, amber and
+red remain semantic indicators for success, warnings and overdue/error states.
+Finance CSS reuses the original shell variables; its tokens are global so dialogs
+teleported by PrimeVue receive the same palette. The PrimeVue indigo preset is
+unchanged. Keep this palette when adding screens.
+
+## Merchant task navigation
+
+The sidebar offers four everyday task groups and a direct Reports entry instead of twelve separate modules:
+
+| Task | Everyday views | Under More options |
+| --- | --- | --- |
+| Inicio / Home | Overview, money recorded, money owed and upcoming commitments | Balances by account, chart, forecast and ownership example are in an expandable detail section. |
+| Mi dinero / My money | Money in and out, My accounts | Move money between accounts; Check against my bank. |
+| Cobros y pagos / Payments and collections | Debts, Invoices | Loans and installments; Agreed payment dates. |
+| Mi negocio / My business | Other people's money, Jobs and events | No extra group is required. |
+| Informes / Reports | Account statements by account, currency, period and owner | CSV download and browser print / Save as PDF. |
+
+Help stays in the sidebar footer. Its everyday learning path is visible first;
+backup/reset controls and detailed activity are expandable. Existing route URLs,
+records, monetary rules, fake API commands and permission values are preserved.
+Current task and section links expose `aria-current`; advanced links automatically
+open for direct routes or refreshes. Native details controls support keyboard use.
+Buttons and navigation targets have larger touch areas on mobile. Only presentation
+labels are simplified; ownership and the distinction between debt and cash remain.
+
+## Readability and guided first use
+
+Everyday reading text uses 16px (rem units), secondary text has a 14px floor,
+headings and amounts have larger distinct sizes, and important controls target
+48px touch areas. Existing indigo/white/gray brand colors remain; positive and
+warning text use the darker existing semantic shades for contrast.
+
+Home starts with three ordinary events: money received, expense paid, or a debt.
+New movements and direct debts use three steps with field examples, explicit
+account/ownership choices, and a review before the existing command is submitted.
+Nothing is written while moving between steps. Optional job/manager/reference
+fields remain available. Other financial commands retain their original workflows
+with larger fields and short task explanations. Save feedback links to the record
+area. No existing browser data is reset or migrated.
+
+Mobile navigation traps keyboard focus while open, supports Escape, has an
+explicit close button, and makes background content inert. Horizontal data areas
+are labeled keyboard-focusable regions. Responsive layouts use a wider breakpoint
+for the larger reading size. Verification covers keyboard use, text sizes,
+contrast samples, mobile layouts and reflow equivalent to browser zoom.
+
+## Account statements and exports
++
++Open **Informes** in the sidebar (`/#/finance/reports`). Choose a currency,
++account (or all accounts in that currency), owner (or all/unallocated), and
++inclusive From/To dates. The initial period is the last 30 calendar days.
++Choose **Ver estado de cuenta** after changing filters. Stale results cannot be
++downloaded. Opening balance sums recorded amounts before From; credits, debits,
++running balances and closing balance use integer cents through To inclusive.
++Owner scope sums every allocation for that owner, rather than the full movement.
++
++**Descargar CSV** includes opening/closing rows and each movement’s whole amount,
++selected amount, credit, debit and running balance. CSV is UTF-8 with BOM, comma
++separated, and two-decimal numeric money cells. Formula-like text is escaped;
++negative money remains numeric. **Imprimir o guardar PDF** opens browser print;
++choose Save as PDF there. There is no direct XLSX export or PDF server service.
++
++Movements CSV now has `owner_scope`, `total_movement_amount`, `amount` (selected
++share) and `unallocated_in_movement`, in addition to date/account/currency/reference
++and description. The owner-filtered screen shows the same share and identifies
++the full movement separately. Existing records and the JSON copy are unchanged.
++
++These are statements of available demo cash records, not official bank statements
++or client debt statements. No missing opening balance or prior history is invented:
++zero is assumed before available records, and accounts without an opening entry
++are identified. Transfers and reversal pairs remain in the ledger. Different
++currencies are never combined. Ownership uses current allocations, not historical
++versions before an edit. Same-day ordering uses available recording time and
++stored order. Unpaid invoices, credit terms and promises do not become cash rows.
++
++## Modules and workflows
 
 | Module | Purpose and use |
 | --- | --- |
