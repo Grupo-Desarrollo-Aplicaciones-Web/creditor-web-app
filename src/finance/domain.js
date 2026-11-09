@@ -1,4 +1,7 @@
-import { today, monthDate, shift } from './seed.js';
+import { today, monthDate, shift } from '../demo/infrastructure/seed.js';
+import { accountBalance, ownerBalance, unassigned } from '../contexts/treasury/domain/ledger.js';
+import { paidAmount, remaining } from '../contexts/accounts-payable/domain/obligations.js';
+export { accountBalance, ownerBalance, unassigned, paidAmount, remaining };
 
 export const MAX_CENTS = 999999999;
 export const CURRENCIES = ['PEN', 'USD'];
@@ -22,11 +25,6 @@ const dateRequired = (date, future = true, reference = today()) => { if (!validD
 const text = (value, field, max = 160) => { const s = String(value ?? '').trim(); if (s.length < 2 || s.length > max || /[\u0000-\u001f]/.test(s)) fail('text', field); return s; };
 const find = (data, type, id) => data[type].find(item => item.id === id) || fail('notFound', type, 404);
 const sum = values => values.reduce((total, n) => total + n, 0);
-export const accountBalance = (data, id) => sum(data.movements.filter(m => m.accountId === id).map(m => m.signedCents));
-export const paidAmount = (data, id) => sum(data.applications.filter(a => a.obligationId === id).map(a => a.cents));
-export const remaining = (data, obligation) => obligation.totalCents - paidAmount(data, obligation.id);
-export const ownerBalance = (data, accountId, ownerId) => sum(data.movements.filter(m => m.accountId === accountId).flatMap(m => m.allocations.filter(a => a.ownerId === ownerId).map(a => Math.sign(m.signedCents) * a.cents)));
-export const unassigned = movement => Math.abs(movement.signedCents) - sum(movement.allocations.map(a => a.cents));
 export function promiseStatus(data, promise, date = today()) {
   if (promise.superseded) return 'renegotiated';
   const paid = sum(data.applications.filter(a => a.promiseId === promise.id).map(a => a.cents));

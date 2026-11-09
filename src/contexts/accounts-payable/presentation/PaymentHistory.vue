@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import { t, formatDate, formatMoney } from '../i18n/index.js';
-import EmptyState from './EmptyState.vue';
+import { t, formatDate, formatMoney } from '../../../i18n/index.js';
+import EmptyState from '../../../components/EmptyState.vue';
 const props = defineProps({ payments: Array, purchase: Object });
 const history = computed(() => props.payments.filter(item => item.purchaseId === props.purchase.id).sort((a, b) => b.paidOn.localeCompare(a.paidOn) || b.createdAt.localeCompare(a.createdAt)));
 </script>

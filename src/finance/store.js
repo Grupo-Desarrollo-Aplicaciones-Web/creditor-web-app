@@ -1,5 +1,5 @@
 import { reactive, readonly, ref } from 'vue';
-import { createFakeApi } from './fake-api.js';
+import { createFakeApi } from '../demo/infrastructure/fake-api.js';
 
 export const demoRole = ref('Owner');
 export const memoryMode = ref(false);

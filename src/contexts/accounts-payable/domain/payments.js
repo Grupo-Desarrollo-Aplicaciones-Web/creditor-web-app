@@ -1,5 +1,5 @@
 import { parseAmount, balanceCents } from './money.js';
-import { validDate, today } from './dates.js';
+import { validDate, today } from '../../../shared/domain/dates.js';
 
 export function validatePayment(input, purchase, payments, organizationId) {
   const errors = {};

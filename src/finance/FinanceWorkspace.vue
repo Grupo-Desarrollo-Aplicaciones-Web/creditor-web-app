@@ -6,12 +6,12 @@ import Dialog from 'primevue/dialog';
 import { useFinance, demoRole } from './store.js';
 import { tr, guides, navigation, kindLabel, statusLabel, errorMessage } from './copy.js';
 import { accountBalance, ownerBalance, unassigned, remaining, paidAmount, promiseStatus, obligationStatus, parseStatementCsv } from './domain.js';
-import { today, shift } from './seed.js';
+import { today, shift } from '../demo/infrastructure/seed.js';
 import { formatMoney, formatDate, locale } from '../i18n/index.js';
 import FinanceDialog from './FinanceDialog.vue';
 import FinanceSectionNav from './FinanceSectionNav.vue';
 import FinanceReports from './FinanceReports.vue';
-import { scopedAmount, movementsCsv } from './reports.js';
+import { scopedAmount, movementsCsv } from '../contexts/reporting/domain/statements.js';
 
 const route=useRoute(); const router=useRouter(); const {state,refresh,perform,reset,dismiss}=useFinance();
 const section=computed(()=>route.params.section||'overview'); const currency=ref('PEN');

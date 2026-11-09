@@ -3,8 +3,8 @@ import { computed, reactive, ref, watch, onMounted } from 'vue';
 import Button from 'primevue/button';
 import { locale, formatMoney, formatDate } from '../i18n/index.js';
 import { tr, kindLabel } from './copy.js';
-import { today, shift } from './seed.js';
-import { buildStatement, statementCsv, ownerName, UNALLOCATED } from './reports.js';
+import { today, shift } from '../demo/infrastructure/seed.js';
+import { buildStatement, statementCsv, ownerName, UNALLOCATED } from '../contexts/reporting/domain/statements.js';
 
 const props=defineProps({data:{type:Object,required:true},revision:Number});
 const first=props.data.accounts[0];

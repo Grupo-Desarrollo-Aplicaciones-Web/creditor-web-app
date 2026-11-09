@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { parseAmount, summarizeByCurrency } from '../../src/domain/money.js';
-import { validatePurchase, filterPurchases, purchaseStatus } from '../../src/domain/purchases.js';
-import { validDate } from '../../src/domain/dates.js';
-import { createSeed, DEMO_ORGANIZATION_ID } from '../../src/data/seed.js';
-import { createLocalRepository, STORAGE_KEY } from '../../src/data/local-repository.js';
+import { parseAmount, summarizeByCurrency } from '../../src/contexts/accounts-payable/domain/money.js';
+import { validatePurchase, filterPurchases, purchaseStatus } from '../../src/contexts/accounts-payable/domain/purchases.js';
+import { validDate } from '../../src/shared/domain/dates.js';
+import { createSeed, DEMO_ORGANIZATION_ID } from '../../src/contexts/accounts-payable/infrastructure/seed.js';
+import { createLocalRepository, STORAGE_KEY } from '../../src/contexts/accounts-payable/infrastructure/local-repository.js';
 import { memoryStorage } from './helpers.js';
 const input = { supplierId: 'supplier-norte', reference: 'TEST-100', description: 'Test grocery purchase', currency: 'PEN', amount: '100.00', purchasedOn: '2026-01-01', dueOn: '2026-12-30', voucher: null };
 describe('credit purchase business rules', () => {
