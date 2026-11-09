@@ -6,7 +6,7 @@ import { tr, kindLabel } from './copy.js';
 import { today, shift } from '../demo/infrastructure/seed.js';
 import { buildStatement, statementCsv, ownerName, UNALLOCATED } from '../contexts/reporting/domain/statements.js';
 
-const props=defineProps({data:{type:Object,required:true},revision:Number});
+const props=defineProps({data:{type:Object,required:true},revision:Number,connected:Boolean});
 const first=props.data.accounts[0];
 const draft=reactive({currency:first?.currency||'PEN',accountId:first?.id||'',ownerId:'',from:shift(today(),-29),to:today()});
 const applied=ref(null), error=ref(''), errorBox=ref(null);
@@ -26,7 +26,7 @@ const errorText=computed(()=>({
   account:tr('Elige una cuenta disponible.','Choose an available account.'),
   noAccounts:tr('No hay cuentas en esta moneda. Agrega una desde Mi dinero.','There are no accounts in this currency. Add one in My money.'),
   owner:tr('Elige una persona o empresa disponible.','Choose an available person or business.'),
-  range:tr('Los importes superan el límite de cálculo de esta demo.','The amounts exceed this demo’s calculation limit.'),
+  range:tr('Los importes superan el límite de cálculo.','The amounts exceed the calculation limit.'),
 }[error.value]||tr('No se pudo preparar el estado. Revisa los filtros.','The statement could not be prepared. Check the filters.')));
 watch(()=>draft.currency,()=>{if(draft.accountId&&!accounts.value.some(a=>a.id===draft.accountId))draft.accountId=accounts.value[0]?.id||'';});
 watch(()=>props.data,()=>{if(!dirty.value)generate();});
@@ -41,7 +41,7 @@ function download(){
   const report=statement.value;
   const slug=value=>String(value||'todos').replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,50);
   const file=`creditor-estado-${report.filters.currency}-${slug(report.filters.accountId)}-${slug(report.filters.ownerId)}-${report.filters.from}-${report.filters.to}.csv`;
-  const url=URL.createObjectURL(new Blob([statementCsv(props.data,report,english.value)],{type:'text/csv;charset=utf-8'}));
+  const url=URL.createObjectURL(new Blob([statementCsv(props.data,report,english.value,props.connected)],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function print(){if(statement.value)window.print();}
@@ -72,7 +72,7 @@ onMounted(generate);
     </div>
 
     <article v-if="statement" class="f-report-output" aria-labelledby="f-statement-title">
-      <header class="f-report-heading"><span class="f-eyebrow">CREDITOR · DEMO</span><h2 id="f-statement-title">{{ tr('Estado de cuenta','Account statement') }}</h2><p class="f-report-period">{{ formatDate(draft.from) }} — {{ formatDate(draft.to) }} · {{ draft.currency }}</p><dl class="f-report-scope"><div><dt>{{ tr('Cuenta','Account') }}</dt><dd>{{ accountLabel }}</dd></div><div><dt>{{ tr('Dinero de','Whose money') }}</dt><dd>{{ ownerLabel }}</dd></div></dl><p>{{ tr('Calculado con los registros disponibles de esta demo. No es un estado oficial de banco.','Calculated from available demo records. This is not an official bank statement.') }}</p></header>
+      <header class="f-report-heading"><span class="f-eyebrow">CREDITOR<template v-if="!connected"> · DEMO</template></span><h2 id="f-statement-title">{{ tr('Estado de cuenta','Account statement') }}</h2><p class="f-report-period">{{ formatDate(draft.from) }} — {{ formatDate(draft.to) }} · {{ draft.currency }}</p><dl class="f-report-scope"><div><dt>{{ tr('Cuenta','Account') }}</dt><dd>{{ accountLabel }}</dd></div><div><dt>{{ tr('Dinero de','Whose money') }}</dt><dd>{{ ownerLabel }}</dd></div></dl><p>{{ connected ? tr('Calculado con los registros disponibles de tu negocio. No es un estado oficial de banco.','Calculated from your available business records. This is not an official bank statement.') : tr('Calculado con los registros disponibles de esta demo. No es un estado oficial de banco.','Calculated from available demo records. This is not an official bank statement.') }}</p></header>
       <div class="f-report-totals" :aria-label="tr('Saldos del estado','Statement balances')">
         <div data-testid="report-opening"><span>{{ tr('Saldo inicial','Opening balance') }}</span><strong>{{ money(statement.openingCents) }}</strong><small>{{ tr('Antes del día Desde','Before the From date') }}</small></div>
         <div data-testid="report-inflow"><span>{{ tr('Entradas / abonos','Money in / credits') }}</span><strong>{{ money(statement.inflowCents) }}</strong><small>{{ tr('Durante el periodo','During the period') }}</small></div>

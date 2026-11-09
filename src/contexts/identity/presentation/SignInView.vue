@@ -34,10 +34,12 @@ async function submit() {
 </script>
 
 <template>
-  <section class="surface connected-card auth-card">
-    <h1>{{ register ? tr('Crear negocio', 'Create business') : tr('Iniciar sesión', 'Sign in') }}</h1>
+  <div class="f-page f-connected-page">
+    <section class="f-card f-connected-auth">
+    <span class="f-eyebrow">CREDITOR</span>
+      <h1>{{ register ? tr('Crear negocio', 'Create business') : tr('Iniciar sesión', 'Sign in') }}</h1>
     <p>{{ tr('Accede a tu espacio de trabajo de CREDITOR.', 'Access your CREDITOR workspace.') }}</p>
-    <form class="connected-form" @submit.prevent="submit">
+    <form class="f-connected-form" @submit.prevent="submit">
       <label v-if="register">{{ tr('Negocio', 'Business') }}<input v-model.trim="form.businessName" required maxlength="120" autocomplete="organization" /></label>
       <label v-if="register">{{ tr('Nombre', 'Name') }}<input v-model.trim="form.name" required maxlength="120" autocomplete="name" /></label>
       <label>{{ tr('Correo electrónico', 'Email') }}<input v-model.trim="form.email" type="email" required maxlength="254" autocomplete="username" /></label>
@@ -46,11 +48,12 @@ async function submit() {
           :autocomplete="register ? 'new-password' : 'current-password'" />
       </label>
       <p v-if="register">{{ tr('Usa 12 o más caracteres con mayúscula, minúscula, número y símbolo.', 'Use at least 12 characters with uppercase, lowercase, a number and a symbol.') }}</p>
-      <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="error" class="f-error" role="alert">{{ error }}</p>
       <Button type="submit" :loading="busy" :label="register ? tr('Crear negocio', 'Create business') : tr('Iniciar sesión', 'Sign in')" />
     </form>
-    <button type="button" class="connected-link" :disabled="busy" @click="toggleMode">
+    <button type="button" class="f-text-link" :disabled="busy" @click="toggleMode">
       {{ register ? tr('Ya tengo cuenta', 'I already have an account') : tr('Crear un negocio', 'Create a business') }}
     </button>
   </section>
+  </div>
 </template>

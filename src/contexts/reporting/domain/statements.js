@@ -87,13 +87,14 @@ function cell(value) {
 }
 export const encodeCsv = rows => '\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
 
-export function statementCsv(data, statement, english = false) {
+export function statementCsv(data, statement, english = false, connected = false) {
   const f=statement.filters;
   const scope=f.accountId?statement.accounts[0].name:(english?'All accounts in this currency':'Todas las cuentas en esta moneda');
   const owner=ownerName(data,f.ownerId,english);
   const common=[f.from,f.to,f.currency,scope,owner];
   const rows=[['tipo_fila','desde','hasta','moneda','cuenta_del_informe','dinero_de','fecha','cuenta','referencia','descripcion','naturaleza','total_movimiento','importe_del_estado','abono','cargo','saldo']];
-  rows.push(['saldo_inicial',...common,f.from,scope,'',english?'DEMO: opening from available earlier records; not an official bank statement. Missing prior history starts at zero. Current owner allocations are used.':'DEMO: saldo inicial de registros anteriores disponibles; no es un estado oficial de banco. Se parte de cero antes del primer registro. Se usa el reparto actual de dueños.','', '',decimal(0),decimal(0),decimal(0),decimal(statement.openingCents)]);
+  const notePrefix = connected ? '' : 'DEMO: ';
+  rows.push(['saldo_inicial',...common,f.from,scope,'',notePrefix + (english?'opening from available earlier records; not an official bank statement. Missing prior history starts at zero. Current owner allocations are used.':'saldo inicial de registros anteriores disponibles; no es un estado oficial de banco. Se parte de cero antes del primer registro. Se usa el reparto actual de dueños.'),'', '',decimal(0),decimal(0),decimal(0),decimal(statement.openingCents)]);
   statement.rows.forEach(r=>rows.push(['movimiento',...common,r.bookedOn,r.accountName,r.reference,r.description,r.kind,decimal(r.totalSignedCents),decimal(r.signedCents),decimal(r.inflowCents),decimal(r.outflowCents),decimal(r.balanceCents)]));
   rows.push(['saldo_final',...common,f.to,scope,'',english?'Closing balance':'Saldo al cierre','', '',decimal(0),decimal(0),decimal(0),decimal(statement.closingCents)]);
   return encodeCsv(rows);
