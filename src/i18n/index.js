@@ -4,10 +4,10 @@ import es from './es.js';
 
 const resources = { 'en-US': en, 'es-419': es };
 let saved;
-try { saved = localStorage.getItem('creditor.locale'); } catch { /* Language falls back to English when storage is unavailable. */ }
-export const locale = ref(saved in resources ? saved : 'en-US');
+try { saved = localStorage.getItem('creditor.locale'); } catch { /* Language falls back to Spanish when storage is unavailable. */ }
+export const locale = ref(saved in resources ? saved : 'es-419');
 export function setLocale(value) {
-  locale.value = value in resources ? value : 'en-US';
+  locale.value = value in resources ? value : 'es-419';
   try { localStorage.setItem('creditor.locale', locale.value); } catch { /* Current session remains usable. */ }
 }
 export function t(key, values = {}) {
