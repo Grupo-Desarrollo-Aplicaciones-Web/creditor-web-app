@@ -2,7 +2,7 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from 'primevue/button';
-import { tr } from '../../../finance/copy.js';
+import { tr } from '../../../i18n/index.js';
 import { signIn } from '../application/session.js';
 
 const router = useRouter();

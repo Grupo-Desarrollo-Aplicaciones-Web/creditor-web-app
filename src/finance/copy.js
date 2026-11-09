@@ -1,5 +1,5 @@
-import { locale } from '../i18n/index.js';
-export const tr = (es, en) => locale.value === 'es-419' ? es : en;
+import { tr } from '../i18n/index.js';
+export { tr };
 // Keep every existing route. The sidebar presents five tasks, including reports, instead of twelve modules.
 export const navigation = [
   ['overview','pi-home','Inicio','Home'],

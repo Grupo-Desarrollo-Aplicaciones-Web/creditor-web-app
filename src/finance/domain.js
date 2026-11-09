@@ -1,10 +1,11 @@
-import { today, monthDate, shift } from '../demo/infrastructure/seed.js';
+import { businessToday as today, monthDate, shiftDate as shift, validDate } from '../shared/domain/dates.js';
+import { CURRENCIES } from '../shared/domain/amounts.js';
 import { accountBalance, ownerBalance, unassigned } from '../contexts/treasury/domain/ledger.js';
 import { paidAmount, remaining } from '../contexts/accounts-payable/domain/obligations.js';
 export { accountBalance, ownerBalance, unassigned, paidAmount, remaining };
 
 export const MAX_CENTS = 999999999;
-export const CURRENCIES = ['PEN', 'USD'];
+export { CURRENCIES, validDate };
 export class FinanceError extends Error {
   constructor(code, field = '', status = 422) { super(code); this.code = code; this.field = field; this.status = status; }
 }
@@ -16,10 +17,6 @@ export function cents(value, allowZero = false) {
   const parts = s.split('.'); const n = Number(parts[0]) * 100 + Number((parts[1] || '').padEnd(2, '0'));
   if (!Number.isSafeInteger(n) || n > MAX_CENTS || n < (allowZero ? 0 : 1)) return fail('amount', 'amount');
   return n;
-}
-export function validDate(date) {
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '2000-01-01' || date > '2100-12-31') return false;
-  const d = new Date(date + 'T12:00:00Z'); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date;
 }
 const dateRequired = (date, future = true, reference = today()) => { if (!validDate(date) || (!future && date > reference)) fail('date', 'date'); return date; };
 const text = (value, field, max = 160) => { const s = String(value ?? '').trim(); if (s.length < 2 || s.length > max || /[\u0000-\u001f]/.test(s)) fail('text', field); return s; };

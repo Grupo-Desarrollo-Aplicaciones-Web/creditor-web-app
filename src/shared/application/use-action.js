@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { tr } from '../../finance/copy.js';
+import { tr } from '../../i18n/index.js';
 
 export function failureMessage(failure) {
   if (!failure.status && failure.code === 'network_error') {

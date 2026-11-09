@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue';
 import Button from 'primevue/button';
-import { tr } from '../../../finance/copy.js';
+import { tr } from '../../../i18n/index.js';
 import { businessToday } from '../../../shared/domain/dates.js';
 import AllocationFields from './AllocationFields.vue';
 
