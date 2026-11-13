@@ -112,11 +112,32 @@ test('Vue saves a credit purchase and payment through the API and retrieves the 
   const filteredCsv = await readFile(await (await filteredDownload).path(), 'utf8');
   expect(filteredCsv).toContain('DEMO-100');
   expect(filteredCsv).not.toContain('DEMO-USD');
+  await expect(page.locator('dl[aria-label="Matching balances by currency"]')).toContainText('90.00');
+  await page.getByRole('button', { name: 'DEMO-100', exact: true }).click();
+  await page.getByLabel('Payment amount').fill('90.00');
+  await page.getByLabel('Payment note').fill('DEMO final payment');
+  await page.getByRole('button', { name: 'Record payment' }).click();
+  await expect(page.getByTestId('outstanding-balance')).toContainText('0.00');
+  await expect(page.getByText('DEMO final payment')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'DEMO-100', exact: true })).toHaveCount(0);
+  await expect(page.getByText('No purchases match the filters.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record payment', exact: true })).toHaveCount(0);
+  const settledDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const emptyCsv = await readFile(await (await settledDownload).path(), 'utf8');
+  expect(emptyCsv).not.toContain('DEMO-100');
+  expect(emptyCsv).not.toContain('DEMO-USD');
+  await page.route(api + '/purchases/summary*', route => route.abort());
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not reach CREDITOR.');
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  await page.unroute(api + '/purchases/summary*');
+
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.getByRole('button', { name: 'DEMO-USD', exact: true })).toBeVisible();
 });
 
-test('Vue saves an agreed loan schedule and retrieves it after signing in again', async ({ page, request }) => {
+test('Vue saves an agreed loan schedule and retrieves it after signing in again', async ({ page, request }, testInfo) => {
   const email = await register(page);
   await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await page.getByRole('link', { name: 'Loans and installments', exact: true }).click();
@@ -167,8 +188,15 @@ test('Vue saves an agreed loan schedule and retrieves it after signing in again'
   await page.getByRole('button', { name: 'DEMO working capital', exact: true }).click();
   await expect(page.getByTestId('loan-detail')).toContainText('900.01');
   await expect(page.getByRole('table', { name: 'Loan schedule' }).locator('tbody tr')).toHaveCount(2);
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+  expect((await page.locator('.f-sidebar').boundingBox()).y).toBe(0);
+  await expect(page.locator('.skip-link')).not.toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('loans-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+  await expect(page.locator('.skip-link')).not.toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('loans-mobile.png'), fullPage: true });
 });
 
 test('Treasury keeps the holder separate from the assigned owner in the real ledger', async ({ page }) => {
