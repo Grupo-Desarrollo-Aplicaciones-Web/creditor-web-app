@@ -1,5 +1,7 @@
 # TB1 local review
 
+Historical evidence for the October TB1 increment. For the current connected AV2 implementation, MySQL startup, filters and loans, see [Connected CREDITOR workspace](CONNECTED_WORKSPACE.md).
+
 ## Start
 
 Use Node 22.12+ or 24 and the committed lockfile.
@@ -21,8 +23,8 @@ Run `npm test`, `npm run test:e2e`, `npm run build`. These tests are technical e
 
 ## Data contract and limitations
 
-`src/data/local-repository.js` exposes `load`, `addSupplier`, `addPurchase`, `addPayment` and `reset`. Replace this adapter for the future ASP.NET Core service. Domain validators and integer-cent amounts stay separate from the Vue views. The fixed tenant `demo-market-sol` is fictional. Segment CTAs do not assign permissions.
+`src/contexts/accounts-payable/infrastructure/local-repository.js` exposes `load`, `addSupplier`, `addPurchase`, `addPayment` and `reset`. Replace this adapter for the future ASP.NET Core service. Domain validators and integer-cent amounts stay separate from the Vue views. The fixed tenant `demo-market-sol` is fictional. Segment CTAs do not assign permissions.
 
 Purchases require supplier, reference (2–80), description (3–200), PEN/USD, amount 0.01–9,999,999.99, purchase date no later than today and due date no earlier than purchase. Payments inherit currency and cannot exceed balance. Optional attachments accept PDF/PNG/JPEG up to 2 MB and stay in browser storage. Avoid real data: this adapter is not authentication, authorization, secure storage, a bank connection or multiuser persistence. A server must enforce tenant access, transaction atomicity and concurrent writes in AV2.
 
-Loans and reporting export remain in Sprint 3. The new frontend has no remote repository, and `main` remains the baseline until release review.
+At this TB1 checkpoint, loans and reporting export remained planned for Sprint 3. Later increments added the connected API, filtered CSV and persisted loan schedules. Current development is integrated locally in `develop` through feature branches; this historical checkpoint does not describe the current remote or branch state.

@@ -1,6 +1,6 @@
 # CREDITOR Web Application
 
-The Vue 3 and PrimeVue application connects to ASP.NET Core for authentication, accounts payable and treasury. For local startup, domain boundaries and integration verification, see [Connected CREDITOR workspace](docs/CONNECTED_WORKSPACE.md).
+The Vue 3 and PrimeVue application connects to ASP.NET Core for authentication, accounts payable, treasury and agreed loan schedules. For local startup, domain boundaries and integration verification, see [Connected CREDITOR workspace](docs/CONNECTED_WORKSPACE.md).
 
 ## Financial frontend demo
 

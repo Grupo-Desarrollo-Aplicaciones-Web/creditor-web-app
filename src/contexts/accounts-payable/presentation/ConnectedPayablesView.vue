@@ -80,6 +80,7 @@ onMounted(async () => {
     <header class="f-page-head">
       <div><span class="f-eyebrow">{{ tr('PASO A PASO', 'STEP BY STEP') }}</span><h1>{{ tr('Cuentas por pagar', 'Accounts payable') }}</h1><p>{{ tr('Registra compras a crédito y abonos a tus proveedores.', 'Record credit purchases and payments to suppliers.') }}</p></div>
       <div class="f-connected-header-actions">
+      <RouterLink to="/workspace/loans" class="f-text-link">{{ tr('Préstamos y cuotas', 'Loans and installments') }}</RouterLink>
       <Button severity="secondary" :label="tr('Actualizar', 'Refresh')" :disabled="loading || busy" @click="refresh()" />
       <Button severity="secondary" :label="tr('Descargar CSV', 'Download CSV')"
         :disabled="busy || loading || filtersChanged || Boolean(error)"
