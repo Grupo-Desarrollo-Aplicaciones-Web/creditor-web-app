@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const password = 'Synthetic!Creditor2026';
@@ -49,6 +50,11 @@ test('Vue saves a credit purchase and payment through the API and retrieves the 
   await page.getByRole('button', { name: 'Record payment' }).click();
   await expect(page.getByTestId('outstanding-balance')).toContainText('100.25');
   await expect(page.getByText('DEMO partial payment')).toBeVisible();
+  await page.getByLabel('Payment amount').fill('10.25');
+  await page.getByLabel('Payment note').fill('DEMO second payment');
+  await page.getByRole('button', { name: 'Record payment' }).click();
+  await expect(page.getByTestId('outstanding-balance')).toContainText('90.00');
+  await expect(page.getByText('DEMO second payment')).toBeVisible();
 
   await page.getByText('Purchase receipt', { exact: true }).click();
   const receipt = page.locator('details').filter({ has: page.getByText('Purchase receipt', { exact: true }) });
@@ -69,8 +75,9 @@ test('Vue saves a credit purchase and payment through the API and retrieves the 
   await expect(page.locator('.f-compact-row')).toContainText('DEMO-100');
   await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await page.getByRole('button', { name: 'DEMO-100' }).click();
-  await expect(page.getByTestId('outstanding-balance')).toContainText('100.25');
+  await expect(page.getByTestId('outstanding-balance')).toContainText('90.00');
   await expect(page.getByText('DEMO partial payment')).toBeVisible();
+  await expect(page.getByText('DEMO second payment')).toBeVisible();
 
   const auth = await request.post(api + '/auth/login', { data: { email, password } });
   expect(auth.ok()).toBeTruthy();
@@ -80,9 +87,33 @@ test('Vue saves a credit purchase and payment through the API and retrieves the 
   expect(response.ok()).toBeTruthy();
   const { items } = await response.json();
   expect(items).toHaveLength(1);
-  expect(items[0]).toMatchObject({ reference: 'DEMO-100', amount: 125.75, paidAmount: 25.5, balance: 100.25 });
+  expect(items[0]).toMatchObject({ reference: 'DEMO-100', amount: 125.75, paidAmount: 35.75, balance: 90 });
   const document = await request.get(api + '/purchases/' + items[0].id + '/receipt', { headers });
   expect(await document.body()).toEqual(content);
+
+  const other = await request.post(api + '/purchases', { headers, data: {
+    supplierId: items[0].supplierId, reference: 'DEMO-USD', description: 'USD purchase outside the filter',
+    currency: 'USD', amount: 50, purchasedOn: items[0].purchasedOn, dueOn: items[0].dueOn,
+  } });
+  expect(other.status()).toBe(201);
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'DEMO-USD', exact: true })).toBeVisible();
+  await page.getByLabel('Filter by supplier').selectOption(items[0].supplierId);
+  await page.getByLabel('Filter by currency').selectOption('PEN');
+  await page.getByLabel('Filter by status').selectOption(items[0].status);
+  await page.getByLabel('Due from').fill(items[0].dueOn);
+  await page.getByLabel('Due to').fill(items[0].dueOn);
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(page.getByRole('button', { name: 'DEMO-USD', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'DEMO-100', exact: true })).toBeVisible();
+  const filteredDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV' }).click();
+  const filteredCsv = await readFile(await (await filteredDownload).path(), 'utf8');
+  expect(filteredCsv).toContain('DEMO-100');
+  expect(filteredCsv).not.toContain('DEMO-USD');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByRole('button', { name: 'DEMO-USD', exact: true })).toBeVisible();
 });
 
 test('Treasury keeps the holder separate from the assigned owner in the real ledger', async ({ page }) => {

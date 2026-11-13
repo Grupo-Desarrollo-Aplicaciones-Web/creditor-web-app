@@ -16,14 +16,27 @@ import PrivateDocument from './PrivateDocument.vue';
 
 const route = useRoute();
 const api = createPayablesApi(http);
-const { suppliers, purchases, purchase, payments, error, loading, historyLoading, open, refresh } = usePayables(api);
+const { suppliers, purchases, purchase, payments, summary, appliedFilters, error, loading, historyLoading, open, refresh } = usePayables(api);
 const action = useAction();
 const { busy, error: actionError, notice } = action;
-const supplier = reactive({ name: '', email: '' });
+const supplier = reactive({ name: '', email: '', taxId: '', phone: '' });
+const emptyFilters = { query: '', supplierId: '', currency: '', status: '', dueFrom: '', dueTo: '' };
+const filters = reactive({ ...emptyFilters });
+const filtersChanged = computed(() => Object.keys(filters)
+  .some(key => filters[key] !== (appliedFilters.value[key] ?? '')));
+const hasFilters = computed(() => Object.values(appliedFilters.value).some(Boolean));
 const draft = reactive({ supplierId: '', reference: '', description: '', amount: '', currency: 'PEN', purchasedOn: today(), dueOn: today() });
 const payment = reactive({ amount: '', paidOn: today(), note: '' });
 const supplierNames = computed(() => new Map(suppliers.value.map(item => [item.id, item.name])));
 const money = (amount, currency) => formatMoney(toCents(amount), currency);
+
+function applyFilters() {
+  return refresh(null, { ...filters });
+}
+function clearFilters() {
+  Object.assign(filters, emptyFilters);
+  return applyFilters();
+}
 
 function amountOf(value) {
   const cents = parseAmount(value);
@@ -33,7 +46,7 @@ function amountOf(value) {
 async function registerSupplier() {
   if (await action.run(async () => {
     const created = await api.registerSupplier({ ...supplier });
-    Object.assign(supplier, { name: '', email: '' });
+    Object.assign(supplier, { name: '', email: '', taxId: '', phone: '' });
     draft.supplierId = created.id;
   }, tr('Proveedor registrado.', 'Supplier registered.'))) await refresh();
 }
@@ -68,8 +81,9 @@ onMounted(async () => {
       <div><span class="f-eyebrow">{{ tr('PASO A PASO', 'STEP BY STEP') }}</span><h1>{{ tr('Cuentas por pagar', 'Accounts payable') }}</h1><p>{{ tr('Registra compras a crédito y abonos a tus proveedores.', 'Record credit purchases and payments to suppliers.') }}</p></div>
       <div class="f-connected-header-actions">
       <Button severity="secondary" :label="tr('Actualizar', 'Refresh')" :disabled="loading || busy" @click="refresh()" />
-      <Button severity="secondary" :label="tr('Descargar CSV', 'Download CSV')" :disabled="busy"
-        @click="action.run(async () => downloadFile(await api.exportPurchases(), 'creditor-purchases.csv'))" />
+      <Button severity="secondary" :label="tr('Descargar CSV', 'Download CSV')"
+        :disabled="busy || loading || filtersChanged || Boolean(error)"
+        @click="action.run(async () => downloadFile(await api.exportPurchases(appliedFilters), 'creditor-purchases.csv'))" />
     </div>
     </header>
     <p v-if="error" class="f-error" role="alert">{{ error }}</p>
@@ -84,6 +98,8 @@ onMounted(async () => {
         <span id="supplier-fields" class="sr-only">{{ tr('Nuevo proveedor', 'New supplier') }}</span>
         <label>{{ tr('Nombre del proveedor', 'Supplier name') }}<input v-model.trim="supplier.name" required minlength="2" maxlength="160" /></label>
         <label>{{ tr('Correo del proveedor', 'Supplier email') }}<input v-model.trim="supplier.email" type="email" maxlength="254" /></label>
+        <label>{{ tr('Identificador tributario', 'Tax ID') }}<input v-model.trim="supplier.taxId" maxlength="32" /></label>
+        <label>{{ tr('Teléfono del proveedor', 'Supplier phone') }}<input v-model.trim="supplier.phone" type="tel" maxlength="30" /></label>
         <Button type="submit" :disabled="busy || loading" :label="tr('Guardar proveedor', 'Save supplier')" />
       </form>
     </section>
@@ -109,7 +125,40 @@ onMounted(async () => {
 
   <section class="f-card">
     <h2>{{ tr('Compras registradas', 'Recorded purchases') }}</h2>
-    <p v-if="!loading && !purchases.length">{{ tr('Aún no hay compras.', 'There are no purchases yet.') }}</p>
+    <form class="f-connected-form" @submit.prevent="applyFilters">
+      <div class="f-connected-grid">
+        <label>{{ tr('Buscar compras', 'Search purchases') }}<input v-model.trim="filters.query" type="search" maxlength="120" /></label>
+        <label>{{ tr('Filtrar por proveedor', 'Filter by supplier') }}<select v-model="filters.supplierId">
+          <option value="">{{ tr('Todos los proveedores', 'All suppliers') }}</option>
+          <option v-for="item in suppliers" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </select></label>
+        <label>{{ tr('Filtrar por moneda', 'Filter by currency') }}<select v-model="filters.currency">
+          <option value="">{{ tr('Todas las monedas', 'All currencies') }}</option><option>PEN</option><option>USD</option>
+        </select></label>
+        <label>{{ tr('Filtrar por estado', 'Filter by status') }}<select v-model="filters.status">
+          <option value="">{{ tr('Todos los estados', 'All statuses') }}</option>
+          <option v-for="status in ['pending', 'dueSoon', 'overdue', 'settled']" :key="status" :value="status">
+            {{ t('purchase.' + status) }}
+          </option>
+        </select></label>
+        <label>{{ tr('Vence desde', 'Due from') }}<input v-model="filters.dueFrom" type="date" :max="filters.dueTo || undefined" /></label>
+        <label>{{ tr('Vence hasta', 'Due to') }}<input v-model="filters.dueTo" type="date" :min="filters.dueFrom || undefined" /></label>
+      </div>
+      <div class="f-connected-inline">
+        <Button type="submit" :disabled="busy || loading" :label="tr('Aplicar filtros', 'Apply filters')" />
+        <Button type="button" severity="secondary" outlined :disabled="busy || loading" :label="tr('Limpiar filtros', 'Clear filters')" @click="clearFilters" />
+      </div>
+      <p v-if="filtersChanged" class="f-small">{{ tr('Aplica los filtros para actualizar la lista y el CSV.', 'Apply filters to update the list and CSV.') }}</p>
+    </form>
+    <dl v-if="summary" class="f-mini-list" :aria-label="tr('Saldos del resultado por moneda', 'Matching balances by currency')">
+      <div v-for="item in summary.currencies" :key="item.currency">
+        <dt>{{ tr('Saldo pendiente', 'Outstanding balance') }} · {{ item.currency }}</dt>
+        <dd>{{ money(item.outstandingBalance, item.currency) }}</dd>
+      </div>
+    </dl>
+    <p v-if="!loading && !error && !purchases.length">{{ hasFilters
+      ? tr('No hay compras que coincidan con los filtros.', 'No purchases match the filters.')
+      : tr('Aún no hay compras.', 'There are no purchases yet.') }}</p>
     <div v-if="purchases.length" class="f-connected-table">
       <table class="f-table">
         <thead><tr><th>{{ tr('Referencia', 'Reference') }}</th><th>{{ tr('Proveedor', 'Supplier') }}</th>
