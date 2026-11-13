@@ -116,6 +116,61 @@ test('Vue saves a credit purchase and payment through the API and retrieves the 
   await expect(page.getByRole('button', { name: 'DEMO-USD', exact: true })).toBeVisible();
 });
 
+test('Vue saves an agreed loan schedule and retrieves it after signing in again', async ({ page, request }) => {
+  const email = await register(page);
+  await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
+  await page.getByRole('link', { name: 'Loans and installments', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Loans and installments', exact: true })).toBeVisible();
+  await page.getByLabel('Loan name', { exact: true }).fill('DEMO working capital');
+  await page.getByLabel('Loan principal').fill('900.01');
+  await page.getByLabel('Loan currency').selectOption('USD');
+  await page.getByLabel('Informational annual rate (%)').fill('8.50');
+  await page.getByLabel('First due date').fill('2030-01-31');
+  await page.getByLabel('Installment amount 1', { exact: true }).fill('450.00');
+  await page.getByRole('button', { name: 'Add installment', exact: true }).click();
+  await page.getByLabel('Installment amount 2', { exact: true }).fill('450.00');
+  await page.getByRole('button', { name: 'Save loan', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Scheduled installments must cover the principal.');
+  await expect(page.getByRole('button', { name: 'DEMO working capital', exact: true })).toHaveCount(0);
+  await page.getByLabel('Installment amount 1', { exact: true }).fill('450.01');
+  await page.getByLabel('Installment amount 2', { exact: true }).fill('460.00');
+  await page.getByRole('button', { name: 'Save loan', exact: true }).click();
+  await expect(page.getByText('Loan registered.', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('loan-detail')).toContainText('900.01');
+  await expect(page.getByTestId('loan-detail')).toContainText('8.5%');
+  await expect(page.getByRole('table', { name: 'Loan schedule' }).locator('tbody tr')).toHaveCount(2);
+  await expect(page.getByRole('table', { name: 'Loan schedule' })).toContainText('450.01');
+  await expect(page.getByRole('table', { name: 'Loan schedule' })).toContainText('460.00');
+
+  const auth = await request.post(api + '/auth/login', { data: { email, password } });
+  expect(auth.ok()).toBeTruthy();
+  const { accessToken } = await auth.json();
+  const headers = { Authorization: 'Bearer ' + accessToken };
+  const list = await request.get(api + '/loans', { headers });
+  expect(list.ok()).toBeTruthy();
+  const { items } = await list.json();
+  expect(items).toHaveLength(1);
+  expect(items[0]).toMatchObject({ name: 'DEMO working capital', principal: 900.01, currency: 'USD',
+    annualRate: 8.5, installmentCount: 2, nextDueOn: '2030-01-31' });
+  const response = await request.get(api + '/loans/' + items[0].id, { headers });
+  expect(response.ok()).toBeTruthy();
+  expect((await response.json()).installments).toEqual([
+    { number: 1, dueOn: '2030-01-31', amount: 450.01 },
+    { number: 2, dueOn: '2030-02-28', amount: 460 },
+  ]);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await login(page, email);
+  await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
+  await page.getByRole('link', { name: 'Loans and installments', exact: true }).click();
+  await page.getByRole('button', { name: 'DEMO working capital', exact: true }).click();
+  await expect(page.getByTestId('loan-detail')).toContainText('900.01');
+  await expect(page.getByRole('table', { name: 'Loan schedule' }).locator('tbody tr')).toHaveCount(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('Treasury keeps the holder separate from the assigned owner in the real ledger', async ({ page }) => {
   await register(page);
   await page.getByRole('link', { name: 'My business', exact: true }).click();
@@ -177,6 +232,11 @@ test('a Viewer can read only their business and receives no write controls', asy
   });
   expect(purchase.status()).toBe(201);
 
+  const loan = await request.post(api + '/loans', { headers, data: {
+    name: 'DEMO visible loan', principal: 80, currency: 'PEN', firstDueOn: '2030-01-31', installments: [40, 40],
+  } });
+  expect(loan.status()).toBe(201);
+
   const viewerEmail = 'viewer-' + randomUUID() + '@example.com';
   const viewer = await request.post(api + '/users', {
     headers, data: { name: 'Demo Reader', role: 'Viewer', email: viewerEmail, password },
@@ -189,10 +249,17 @@ test('a Viewer can read only their business and receives no write controls', asy
   await expect(page.getByRole('button', { name: 'Save supplier' })).toHaveCount(0);
   await page.getByRole('button', { name: 'DEMO-VIEW' }).click();
   await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Loans and installments', exact: true }).click();
+  await page.getByRole('button', { name: 'DEMO visible loan', exact: true }).click();
+  await expect(page.getByTestId('loan-detail')).toContainText('80.00');
+  await expect(page.getByRole('button', { name: 'Save loan', exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await register(page);
   await page.getByRole('link', { name: 'Payments and collections', exact: true }).click();
   await expect(page.getByText('There are no purchases yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'DEMO-VIEW' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Loans and installments', exact: true }).click();
+  await expect(page.getByText('There are no recorded loans yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'DEMO visible loan', exact: true })).toHaveCount(0);
 });
