@@ -4,6 +4,8 @@ import { failureMessage } from '../../../shared/application/use-action.js';
 export function usePayables(api) {
   const suppliers = shallowRef([]);
   const purchases = shallowRef([]);
+  const summary = shallowRef(null);
+  const appliedFilters = shallowRef({});
   const payments = shallowRef([]);
   const purchase = shallowRef(null);
   const error = ref('');
@@ -34,18 +36,29 @@ export function usePayables(api) {
     }
   }
 
-  async function refresh(selected = purchase.value?.id) {
+  async function refresh(selected = purchase.value?.id, filters = appliedFilters.value) {
     loading.value = true;
     error.value = '';
     try {
-      const [newSuppliers, newPurchases] = await Promise.all([
-        api.suppliers(lifetime.signal), api.purchases(lifetime.signal),
+      const { signal } = lifetime;
+      const [newSuppliers, newPurchases, newSummary] = await Promise.all([
+        api.suppliers(signal), api.purchases(signal, filters), api.summary(filters, signal),
       ]);
+      const current = selected
+        ? newPurchases.find(item => item.id === selected) ?? await api.purchase(selected, signal)
+        : null;
       if (lifetime.signal.aborted) return;
       suppliers.value = newSuppliers;
       purchases.value = newPurchases;
-      const current = newPurchases.find(item => item.id === selected);
+      summary.value = newSummary;
+      appliedFilters.value = { ...filters };
       if (current) await open(current);
+      else {
+        historyRequest?.abort();
+        purchase.value = null;
+        payments.value = [];
+        historyLoading.value = false;
+      }
     } catch (failure) {
       if (!lifetime.signal.aborted) error.value = failureMessage(failure);
     } finally {
@@ -53,5 +66,5 @@ export function usePayables(api) {
     }
   }
 
-  return { suppliers, purchases, purchase, payments, error, loading, historyLoading, open, refresh };
+  return { suppliers, purchases, purchase, payments, summary, appliedFilters, error, loading, historyLoading, open, refresh };
 }
