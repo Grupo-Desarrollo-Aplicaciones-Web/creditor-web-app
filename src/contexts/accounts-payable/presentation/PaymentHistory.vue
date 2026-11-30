@@ -1,0 +1,8 @@
+<script setup>
+import { computed } from 'vue';
+import { t, formatDate, formatMoney } from '../../../i18n/index.js';
+import EmptyState from '../../../components/EmptyState.vue';
+const props = defineProps({ payments: Array, purchase: Object });
+const history = computed(() => props.payments.filter(item => item.purchaseId === props.purchase.id).sort((a, b) => b.paidOn.localeCompare(a.paidOn) || b.createdAt.localeCompare(a.createdAt)));
+</script>
+<template><article class="surface payment-history"><div class="section-heading"><div><h2>{{ t('payment.title') }}</h2><p>{{ t('payment.hint') }}</p></div><span class="history-count">{{ history.length }}</span></div><div v-if="history.length" class="payment-timeline"><article v-for="payment in history" :key="payment.id" class="payment-movement"><span class="movement-icon" aria-hidden="true"><i class="pi pi-arrow-up-right"></i></span><div class="movement-body"><div class="movement-heading"><h3>{{ t('payment.transaction') }}</h3><strong>{{ formatMoney(payment.amountCents, payment.currency) }}</strong></div><div class="movement-meta"><time :datetime="payment.paidOn">{{ formatDate(payment.paidOn) }}</time><span>{{ payment.currency }}</span></div><p v-if="payment.note">{{ payment.note }}</p><a v-if="payment.voucher" :href="payment.voucher.dataUrl" :download="payment.voucher.name" class="voucher-link"><i class="pi pi-paperclip" aria-hidden="true"></i>{{ payment.voucher.name }}<i class="pi pi-download" aria-hidden="true"></i></a><small v-else>{{ t('common.attachmentEmpty') }}</small></div></article></div><EmptyState v-else :title="t('payment.none')" :description="t('payment.noneHint')" icon="pi-history" /></article></template>

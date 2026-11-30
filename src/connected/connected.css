@@ -1,0 +1,27 @@
+.f-connected-banner { background: var(--f-primary-soft); color: var(--f-primary); }
+.f-workspace-label strong { overflow-wrap: anywhere; }
+.f-connected-auth { max-width: 34rem; margin-inline: auto; }
+.f-connected-stack { display: grid; gap: 1rem; }
+.f-connected-stack > * { min-width: 0; }
+.f-connected-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.f-connected-inline { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.f-connected-form { display: grid; gap: .85rem; align-items: end; margin-block: 1rem 0; }
+.f-connected-form label { display: grid; gap: .3rem; min-width: 0; font-weight: 600; }
+.f-connected-form :is(input, select), .f-connected-picker select {
+  width: 100%; min-width: 0; min-height: 48px; padding: 12px; font: inherit; color: var(--f-text);
+  border: 1px solid #788198; border-radius: 8px; background: var(--f-surface);
+}
+.f-connected-picker { display: grid; gap: .3rem; margin-block: 1rem; max-width: 24rem; }
+.f-connected-table { overflow: auto; }
+.f-connected-table .f-table { min-width: 36rem; }
+.f-connected-page details { margin-block: .6rem; }
+.f-connected-page summary { cursor: pointer; padding-block: .35rem; }
+.f-connected-allocations { min-width: 0; border: 1px solid var(--f-line); border-radius: 8px; padding: .85rem; }
+.f-connected-allocation { margin-bottom: .6rem; }
+.f-connected-stack :is(h2, h3) { margin-top: 0; }
+.f-connected-stack ul { padding-inline-start: 1.4rem; }
+.f-connected-stack .f-mini-list { margin-top: 1rem; }
+.f-connected-header-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 40rem) {
+  .f-connected-table .f-table { min-width: 32rem; }
+}

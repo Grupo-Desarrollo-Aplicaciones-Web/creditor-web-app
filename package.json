@@ -1,0 +1,29 @@
+{
+  "name": "creditor-web-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.12.0 || ^24.0.0" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:connected": "playwright test --config playwright.connected.config.js",
+    "check": "npm run test && npm run build"
+  },
+  "dependencies": {
+    "@primeuix/themes": "2.0.3",
+    "primeicons": "7.0.0",
+    "primevue": "4.5.5",
+    "vue": "3.5.43",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@vitejs/plugin-vue": "6.0.9",
+    "vite": "8.3.2",
+    "vitest": "4.1.11"
+  }
+}
